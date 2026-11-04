@@ -38,7 +38,7 @@ export async function rendorAgentUpdateSection() {
     //     .join('');
 
     const html = `
-        <div class="card bg-light-grey"  >
+        <div class="card"  >
             <div class="card-body">
                 <div class="row">
                     <div class="col-8">
@@ -79,8 +79,8 @@ export async function rendorAgentUpdateSection() {
                                         name="contact_value" 
                                         id="contact_value" 
                                         class="me-1"
-                                        :disabled="!account || !account.cust_id  === ''"
-                                        :placeholder="(!account || !account.cust_id  === '') ? 'No customer ID' : ''"
+                                        :disabled="!account || !account.cust_id"
+                                        :placeholder="(!account || !account.cust_id) ? 'No customer ID' : ''"
                                     />
                                     
                                     <!-- 2. :disabled safely deactivates the action button -->
@@ -89,10 +89,12 @@ export async function rendorAgentUpdateSection() {
                                         id="btn-submit-contact-type" 
                                         name="submit-contact-type" 
                                         class="btn btn-primary"
-                                        :disabled="!account || !account.cust_id  === ''"
+                                        :disabled="!account || !account.cust_id"
                                     >
                                         Add
                                     </button>
+                                    Cust ID
+                                    <span class="fs-l fw-bold" x-text="account.cust_id"></span>
                                 </div>
                                 <div class="error-message" id="add-contact-error-message"></div>
                             </form>

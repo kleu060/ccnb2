@@ -12,13 +12,7 @@ import { API_BASE } from '../../config.js';
 import { getAccountSubInfo } from "../../api/account-api.js";
 import { loadDebtorTable } from "../../components/debtor-table.js";
 
-
-
-
-
 export async function renderCollectTab() {
-
-    
 
     const params = new URLSearchParams(window.location.search);
     const accCode = params.get('acc_code') || '';
@@ -109,23 +103,27 @@ export async function renderCollectTab() {
                 try {
                     const formData = new FormData(e.target);
                     let data = Object.fromEntries(formData.entries());
-                    data["acc_id"] = document.getElementById('collect-account-code-acc-id').innerHTML;
+                    data["cust_id"] = document.getElementById('collect-account-code-customer-id').innerHTML;
 
 
                     const url = `${API_BASE}/index.php?endpoint=agent-add-contact`;
                     const result = await fetchAPI(url, data);
 
                     if ( result.success == true ) {
-                        document.getElementById('add-contact-error-message').innerHTML = "Contact added successfully";
+                        const response = JSON.parse(result.response)
+                        if (response.error_code == 0 ) {
+                            document.getElementById('add-contact-error-message').innerHTML = "Contact added successfully";
+                        }
+                        else {
+                            document.getElementById('add-contact-error-message').innerHTML = "Contact added failed - " + response.error_description;
+                        }
                     }
                     else {
-                        document.getElementById('add-contact-error-message').innerHTML = "Contact added unsuccessfully"
+                        document.getElementById('add-contact-error-message').innerHTML = "Contact added failed - Server error";
                     }
 
-                    agentUpdateContactTypeErrorMessage.textCotnent = "Contact added successfully";
-
                 } catch (err) {
-                    agentUpdateContactTypeErrorMessage.textCotnent = "";
+                    agentUpdateContactTypeErrorMessage.textCotnent = "Contact added failed - " + err;
                 }
                 finally {
                     

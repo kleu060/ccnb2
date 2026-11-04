@@ -88,8 +88,8 @@ switch ($endpoint) {
         $input = json_decode(file_get_contents('php://input'), true);
 
         $data = [
-            "type" => "type=addcontact",
-            "acc_id" => $input["acc_id"],
+            "type" => "addcontact",
+            "cust_id" => $input["cust_id"],
             "contact_value" => $input["contact_value"],
         ];
 

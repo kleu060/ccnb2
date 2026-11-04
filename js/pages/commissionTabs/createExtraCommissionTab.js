@@ -1,7 +1,7 @@
 // Page 803, Commission > Extra Commission
 import * as bootstrap from 'bootstrap'; // Add this at the top
 import { renderExtraEditCommissionModal } from './editExtraCommissionModal.js';
-import { loadCommissionEditExtraComissionTable } from './functions/functions.js';
+import { loadCommissionExtraTable, loadCommissionEditExtraComissionTable } from './functions/functions.js';
 
 export async function renderExtraCommissionTab(activeTab) {
     const html =  `
@@ -15,7 +15,6 @@ export async function renderExtraCommissionTab(activeTab) {
                         <div class="card-body">
                             <div class="row">
                                 <div class="col-12">
-                                    <h2>Extra Commission</h2>
                                     <table id="commission-extra-table">
                                         <thead></thead>
                                         <tbody></tbody>
@@ -32,6 +31,7 @@ export async function renderExtraCommissionTab(activeTab) {
     `;
 
     setTimeout(async function(){
+        await loadCommissionExtraTable();
 
         const commissionExtraTable = document.getElementById('commission-extra-table');
         

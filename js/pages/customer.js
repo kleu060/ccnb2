@@ -18,9 +18,10 @@ export async function CustomerSearch() {
 
     const html = `
         <section class="container-fluid debtor-information">
+            <h1>Customer Search</h1>
             <div class="row">
                 <div class="col">
-                    <label>Customer</label>
+                    <label>CUST_ID</label>
                     <input type="text" name="customer_no" id="customer_no" value="${accountNo}"></input>
                     <button type="button" id="btn-submit-customer" class="btn btn-primary">Submit</button>
                 </div>
@@ -36,7 +37,7 @@ export async function CustomerSearch() {
                 <div class="card-body">
                     <div class="row mb-2">
                         <div class="col-12">
-                            <div class="h2"><span id="customer_name">Chan Tai Meng</span> (<span id="customer_identity_number"></span>)</div>
+                            <div class="h2"><span id="customer_name">Chan Tai Meng</span> <span id="customer_identity_number"></span></div>
                         </div>
                     </div>
                     <div class="row mb-2">
@@ -72,7 +73,7 @@ export async function CustomerSearch() {
                     <div class="row mb-2">
                         <div class="col-6">
                             <div class="field-group justify-content-start">
-                                <label class="me-3">Address</label>
+                                <label class="me-3" style="width: 30%;">Address</label>
                                 <span id="customer_address"></span>
                             </div>
                         </div>
@@ -93,10 +94,8 @@ export async function CustomerSearch() {
                         </div>
                     </div>
 
-                </div>
-                <hr />
-                <div class="card d-none mt-2 bg-light-grey" id='customer-contact-list-conatiner'>
-                    <div class="card-body">
+                    <hr />
+                    <div class="d-none mt-2 " id='customer-contact-list-conatiner'>
                         <div class="row">
                             <div class="col-12">
                             <h2>Contact List</h2>
@@ -111,13 +110,10 @@ export async function CustomerSearch() {
                             </div>
                         </div>
                     </div>
+
                 </div>
+                
             </div>
-
-
-            
-
-                    
         </section>
 
         
@@ -161,8 +157,8 @@ export async function CustomerSearch() {
                         const idTypeDisplay = idTypeObj ? idTypeObj.DISPLAY : (response.customer.id_type ?? "0");
 
                         document.getElementById('customer_name').innerHTML = response.customer.customer_name;
-                        document.getElementById('customer_identity_number').innerHTML = response.customer.id_number;
-                        document.getElementById('customer_id_number').innerHTML = response.customer.id_number;
+                        document.getElementById('customer_identity_number').innerHTML = response.customer.id_number ? "(" + response.customer.id_number + ")" : "";
+                        document.getElementById('customer_id_number').innerHTML = response.customer.id_number ? response.customer.id_number : "Not decrpyted"; 
                         document.getElementById('customer_id_type').innerHTML = idTypeDisplay;
                         document.getElementById('customer_fax').innerHTML = response.customer.fax ?? "N/A";
                         document.getElementById('customer_email').innerHTML = response.customer.email;

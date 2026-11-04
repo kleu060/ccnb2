@@ -129,7 +129,7 @@ export async function DunningGroupMain() {
                 }
 
                 if ( triggerEl.id == "btn-create-dunning-group-tab") {
-                    document.getElementById('select-dunning-group-name').value = "";
+                    // document.getElementById('select-dunning-group-name').value = "";
                     document.getElementById('priority').value = "";
                     document.getElementById('remark').value = "";
                 }
@@ -141,7 +141,7 @@ export async function DunningGroupMain() {
                 tabTrigger.show();
             })
         })
-    }, 100 );
+    }, 500 );
 
     return html;
 }

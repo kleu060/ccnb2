@@ -77,6 +77,12 @@ switch ($endpoint) {
         echo $client->post("/commission/commission_manage.php", $token, $data);
         break;
 
+    case "list_extra_commission_version";
+        $data = [
+            "action" => "list_extra_comm_version"
+        ];
+         echo $client->post("/commission/commission_manage.php", $token, $data);
+        break;
    
     default:
         http_response_code(404);

@@ -2,6 +2,8 @@ import {  getGroups  } from "../functions/functions.js";
 import { API_BASE } from '../../../config.js';
 import { fetchAPI } from '../../../api/fetch-api.js';
 import { PAGES } from '../../../variables.js';
+import Alpine from 'alpinejs'
+
 
 export async function renderEditUserForm() {
 
@@ -87,7 +89,7 @@ export async function renderEditUserForm() {
                                     class="btn btn-primary me-2" 
                                     id="btn-lock-user"
                                     x-text="user.locked == 1 ? 'Unlock User' : 'Lock User'"
-                                    :data-locked-id="user.locked">
+                                    :data-locked-id="user.locked == 1 ? '1' : '0'">
                             </button>
                             <div id="lock-user-message" class="error_message"></div>
                         </div>
@@ -106,6 +108,7 @@ export async function renderEditUserForm() {
     setTimeout(function(){
         const btnForceLogout = document.getElementById('btn-force-logout');
         btnForceLogout.addEventListener('click', async(e) => {
+
             const userId = document.getElementById('user_id').value; 
 
             const body = {
@@ -138,13 +141,17 @@ export async function renderEditUserForm() {
 
         const btnLockUser = document.getElementById('btn-lock-user');
         btnLockUser.addEventListener("click", async(e) => {
+
+            //set lock=1 to lock, lock=0 to unlock
+            document.getElementById('lock-user-message').innerHTML = "";
+
             const userId = document.getElementById('user_id').value; 
-            const currentLockStatus = btnLockUser.dataset.lockId;
-            let lock = 0;
-            let lockText = "Unlock";
-            if ( currentLockStatus == 0 ){
-                lock = 1;
-                lockText = "lock";
+            const currentLockStatus = btnLockUser.dataset.lockedId;
+            let lock = 1;
+            let lockText = "lock";
+            if ( currentLockStatus == 1 ){
+                lock = 0;
+                lockText = "unlock";
             }
 
             const body = {
@@ -159,16 +166,29 @@ export async function renderEditUserForm() {
                     if (response.error_code == 0) {
                         document.getElementById('lock-user-message').innerHTML = `User is ${lockText}`;
 
-                        btnLockUser.dataset.lockId = lock;
+                        btnLockUser.dataset.lockedId = lock;
                         if ( lock == 0 ){
-                            document.getElementById('lock-status').innerHTML = "Not Lock";
+                            // document.getElementById('lock-status').innerHTML = "Not Lock";
                             document.getElementById('lock-status').classList.add("text-success");
                             document.getElementById('lock-status').classList.remove("text-danger");
+                            btnLockUser.dataset.lockedId = '0';
+
+                            
+
                         }
                         else {
-                            document.getElementById('lock-status').innerHTML = "Lock";
+                            // document.getElementById('lock-status').innerHTML = "Lock";
                             document.getElementById('lock-status').classList.remove("text-success");
                             document.getElementById('lock-status').classList.add("text-danger");
+                            btnLockUser.dataset.lockedId = '1';
+                            // user.locked = lock; 
+                        }
+
+                        const formContainer = document.getElementById('edit-form-lock-user');
+        
+                        if (formContainer && window.Alpine) {
+                            // This safely injects the new state into Alpine reactively
+                            Alpine.$data(formContainer).user.locked = lock;
                         }
                     }
                     else {
@@ -180,10 +200,10 @@ export async function renderEditUserForm() {
                 }
             }
             catch(error) {
-                document.getElementById('lock-logout-message').innerHTML = `${lockText} user failed - `+ error ;
+                document.getElementById('lock-user-message').innerHTML = `${lockText} user failed - `+ error ;
             }
         })
-    }, 1000);
+    }, 2000);
 
     return html;
 }

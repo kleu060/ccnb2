@@ -10,7 +10,8 @@ $client = new ProxyClient();
 
 
 switch ($endpoint) {
-    case "getdetails";
+
+    case "getdetails";  
         $input = json_decode(file_get_contents('php://input'), true);
         $data = [
             "customer_id" => $_GET["customer_id"],

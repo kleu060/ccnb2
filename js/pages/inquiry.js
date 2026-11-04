@@ -5,16 +5,15 @@ import { logEvent } from '../logEvent.js';
 export async function Inquiry() {
     // const activeAssignmentList = await getActiveAssignmentList();
     // const getActiveAssignmentListTableactions = await getActiveAssignmentListTableData();
-    logEvent('info', 'Visit Account Search page');
-    
-    const fields = {
-        "account_code": "Customer Name",
-        "customer_name": "Customer Name",
-        "id_number": "Customer Name",
-        "msisdn": "Customer Name",
-        "invoice_number": "Customer Name",
+    // logEvent('info', 'Visit Account Search page');
+    // const fields = {
+    //     "account_code": "Customer Name",
+    //     "customer_name": "Customer Name",
+    //     "id_number": "Customer Name",
+    //     "msisdn": "Customer Name",
+    //     "invoice_number": "Customer Name",
 
-    }
+    // }
     const html =  `
         <section class="container-fluid active-assignment-list-section">
             <div class="row">
@@ -35,10 +34,10 @@ export async function Inquiry() {
                                                     <label for="field_name" class="w-auto ">Field Name</label>
                                                     <select name="field_name" id="field_name" class="search-input">
                                                         <option value="">Select Field</option>
-                                                        <option value="account_code">Account Code</option>
+                                                        <option value="account_code">Billing Account Number</option>
                                                         <option value="customer_name">Customer Name</option>
-                                                        <option value="id_number">Identity Number</option>
-                                                        <option value="msisdn">Phone Number</option>
+                                                        <option value="id_number">Customer IC Number</option>
+                                                        <option value="msisdn">Customer MSISDN</option>
                                                         <option value="invoice_number">Invoice Number</option>
                                                     </select>
                                                 </div>

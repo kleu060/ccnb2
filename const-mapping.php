@@ -44,19 +44,297 @@ abstract readonly class CONST_MAPPING {
 			]
 		]
 	];
-	public const Dunning = [
-		'Campaign' => [
-			'DCAStatus' => [
-				'NOT_DISPATCHED' => [
+	public const JOB = [
+		'TYPE' => [
+			'EMAIL' => [
+				'ID' => 1
+			]
+		],
+		'STATUS' => [
+			'NOTPROCESSED' => [
+				'ID' => 1
+			],
+			'PROCESSING' => [
+				'ID' => 2
+			],
+			'PROCESSED_SUCCESS' => [
+				'ID' => 3
+			],
+			'PROCESSED_FAILED' => [
+				'ID' => 4
+			]
+		]
+	];
+	public const DCA = [
+		'BATCH' => [
+			'STATUS' => [
+				'PROCESSING' => [
 					'ID' => 1
 				],
-				'DISPATCHING' => [
+				'UNACKNOWLEDGED' => [
 					'ID' => 2
 				],
-				'DISPATCHED' => [
+				'ACKNOWLEDGED' => [
 					'ID' => 3
 				]
+			]
+		],
+		'GROUP' => [
+			'STANDARD' => [
+				'ID' => 1,
+				'DISPLAY' => 'DCA Group Standard',
+				'COL' => 'DCA_GROUP_STANDARD'
 			],
+			'SPDCA' => [
+				'ID' => 2,
+				'DISPLAY' => 'DCA Group SPDCA',
+				'COL' => 'DCA_GROUP_SPDCA'
+			],
+			'ADHOC' => [
+				'ID' => 3,
+				'DISPLAY' => 'DCA Group Ad Hoc',
+				'COL' => 'DCA_GROUP_ADHOC'
+			]
+		],
+		'STATUS' => [
+			'ACTIVE' => [
+				'ID' => 1,
+				'DISPLAY' => 'Active'
+			],
+			'INACTIVE' => [
+				'ID' => 2,
+				'DISPLAY' => 'Inactive'
+			]
+		]
+	];
+	public const Dunning = [
+		'OPERATORS' => [
+			'INCLUDE' => [
+				'ID' => 1,
+				'DISPLAY' => 'Include',
+				'MIN_PARAM' => 1
+			],
+			'EXCLUDE' => [
+				'ID' => 2,
+				'DISPLAY' => 'Exclude',
+				'MIN_PARAM' => 1
+			],
+			'BIGGER' => [
+				'ID' => 3,
+				'DISPLAY' => '>',
+				'MIN_PARAM' => 1
+			],
+			'BIGGER_EQUAL' => [
+				'ID' => 4,
+				'DISPLAY' => '>=',
+				'MIN_PARAM' => 1
+			],
+			'EQUAL' => [
+				'ID' => 5,
+				'DISPLAY' => '=',
+				'MIN_PARAM' => 1
+			],
+			'SMALLER_EQUAL' => [
+				'ID' => 6,
+				'DISPLAY' => '<=',
+				'MIN_PARAM' => 1
+			],
+			'SMALLER' => [
+				'ID' => 7,
+				'DISPLAY' => '<',
+				'MIN_PARAM' => 1
+			],
+			'BETWEEN' => [
+				'ID' => 8,
+				'DISPLAY' => 'Between (inclusive)',
+				'MIN_PARAM' => 2
+			]
+		],
+		'CRITERIA' => [
+			'PAYMENT_METHOD' => [
+				'ID' => 1,
+				'DISPLAY' => 'Payment Method',
+				'VARTYPE' => 'SELECTION',
+				'ALLOWED_OPERATOR' => [5],
+				'SELECTION' => [['ID'=>1, 'DISPLAY'=>'Cash'],['ID'=>2, 'DISPLAY'=>'Autopay']]
+			],
+			'DUNNING_FLAG' => [
+				'ID' => 2,
+				'DISPLAY' => 'Dunning',
+				'VARTYPE' => 'BOOLEAN'
+			],
+			'ACC_CREATION' => [
+				'ID' => 3,
+				'DISPLAY' => 'Account Creation Date',
+				'VARTYPE' => 'DATE',
+				'ALLOWED_OPERATOR' => [3,4,6,7,8]
+			],
+			'ACC_STATUS' => [
+				'ID' => 4,
+				'DISPLAY' => 'Account Status',
+				'VARTYPE' => 'NUMERIC',
+				'ALLOWED_OPERATOR' => [1,2]
+			],
+			'SUBS_STATUS' => [
+				'ID' => 5,
+				'DISPLAY' => 'Subscriber Status',
+				'VARTYPE' => 'NUMERIC',
+				'ALLOWED_OPERATOR' => [1,2]
+			],
+			'ACC_CAT' => [
+				'ID' => 6,
+				'DISPLAY' => 'Account Category',
+				'VARTYPE' => 'NUMERIC',
+				'ALLOWED_OPERATOR' => [1,2]
+			],
+			'CTC' => [
+				'ID' => 7,
+				'DISPLAY' => 'CTC',
+				'VARTYPE' => 'NUMERIC',
+				'ALLOWED_OPERATOR' => [1,2]
+			],
+			'BIG' => [
+				'ID' => 8,
+				'DISPLAY' => 'BIG Code',
+				'VARTYPE' => 'NUMERIC',
+				'ALLOWED_OPERATOR' => [1,2]
+			],
+			'NPSI' => [
+				'ID' => 9,
+				'DISPLAY' => 'NPSI',
+				'VARTYPE' => 'MULTI_SELECTION',
+				'ALLOWED_OPERATOR' => [1,5],
+				'SELECTION' => [['ID'=>1, 'DISPLAY'=>'Y'],['ID'=>2, 'DISPLAY'=>'Y1'],['ID'=>3, 'DISPLAY'=>'N'],['ID'=>4, 'DISPLAY'=>'N1']]
+			],
+			'BILLABLE' => [
+				'ID' => 10,
+				'DISPLAY' => 'Billable',
+				'VARTYPE' => 'BOOLEAN'
+			],
+			'OVERDUE_DAYS' => [
+				'ID' => 11,
+				'DISPLAY' => 'Overdue days',
+				'VARTYPE' => 'NUMERIC',
+				'ALLOWED_OPERATOR' => [3,4,6,7,8]
+			],
+			'ACC_RISK' => [
+				'ID' => 12,
+				'DISPLAY' => 'Account Risk',
+				'VARTYPE' => 'SELECTION',
+				'ALLOWED_OPERATOR' => [5],
+				'SELECTION' => [['ID'=>1, 'DISPLAY'=>'Low risk'],['ID'=>2, 'DISPLAY'=>'Mid risk'],['ID'=>3, 'DISPLAY'=>'High risk']]
+			],
+			'BILLCYCLE_TYPE' => [
+				'ID' => 13,
+				'DISPLAY' => 'Billcycle Type',
+				'VARTYPE' => 'NUMERIC',
+				'ALLOWED_OPERATOR' => [1,2]
+			],
+			'WRITEOFF_STATUS' => [
+				'ID' => 14,
+				'DISPLAY' => 'Writeoff Status',
+				'VARTYPE' => 'NUMERIC',
+				'ALLOWED_OPERATOR' => [5]
+			],
+			'WRITEOFF_TIME' => [
+				'ID' => 15,
+				'DISPLAY' => 'Writeoff Date',
+				'VARTYPE' => 'DATE',
+				'ALLOWED_OPERATOR' => [3,4,6,7,8]
+			],
+			'CREDITLIMIT' => [
+				'ID' => 16,
+				'DISPLAY' => 'Creditlimit ID',
+				'VARTYPE' => 'NUMERIC',
+				'ALLOWED_OPERATOR' => [1,2]
+			],
+			'TOTAL_DUE' => [
+				'ID' => 17,
+				'DISPLAY' => 'Total Due',
+				'VARTYPE' => 'NUMERIC',
+				'ALLOWED_OPERATOR' => [3,4,6,7,8]
+			],
+			'REDLIST' => [
+				'ID' => 18,
+				'DISPLAY' => 'Redlist Flag',
+				'VARTYPE' => 'BOOLEAN'
+			],
+			'PA' => [
+				'ID' => 19,
+				'DISPLAY' => 'PA Flag',
+				'VARTYPE' => 'BOOLEAN'
+			],
+			'CBS_DUNNING' => [
+				'ID' => 21,
+				'DISPLAY' => 'CBS Dunning Type',
+				'VARTYPE' => 'SELECTION',
+				'ALLOWED_OPERATOR' => [5],
+				'SELECTION' => [['ID'=>1, 'DISPLAY'=>'Retail'],['ID'=>2, 'DISPLAY'=>'BB_Home'],['ID'=>3, 'DISPLAY'=>'Device contract'],['ID'=>8, 'DISPLAY'=>'Ent Fiber']]
+			],
+			'SUB_STATUS_REASON' => [
+				'ID' => 22,
+				'DISPLAY' => 'Subscriber Status Reason',
+				'VARTYPE' => 'SELECTION',
+				'ALLOWED_OPERATOR' => [5],
+				'SELECTION' => [['ID'=>1, 'DISPLAY'=>'000001'],['ID'=>2, 'DISPLAY'=>'000002']]
+			],
+			'SUB_STATUS_DETAIL' => [
+				'ID' => 23,
+				'DISPLAY' => 'Subscriber Status Detail',
+				'VARTYPE' => 'SELECTION',
+				'ALLOWED_OPERATOR' => [5],
+				'SELECTION' => [['ID'=>3, 'DISPLAY'=>'VOLT_Deceased'],['ID'=>10, 'DISPLAY'=>'INVT_FRAUD'],['ID'=>11, 'DISPLAY'=>'INVT_XX']]
+			]
+		],
+		'Disposition' => [
+			'Source' => [
+				'AGENT' => [
+					'ID' => 1,
+					'DISPLAY' => 'Agent'
+				],
+				'CALLRESULT' => [
+					'ID' => 2,
+					'DISPLAY' => 'Call Center'
+				],
+				'DCA' => [
+					'ID' => 3,
+					'DISPLAY' => 'DCA'
+				],
+				'OTHER' => [
+					'ID' => 4,
+					'DISPLAY' => 'Other'
+				]
+			]
+		],
+		'NPSI' => [
+			'Y' => [
+				'ID' => 1,
+				'DISPLAY' => 'Y'
+			],
+			'Y1' => [
+				'ID' => 2,
+				'DISPLAY' => 'Y1'
+			],
+			'N' => [
+				'ID' => 3,
+				'DISPLAY' => 'N'
+			],
+			'N1' => [
+				'ID' => 4,
+				'DISPLAY' => 'N1'
+			]
+		],
+		'CallGroup' => [
+			'MASS' => [
+				'ID' => 1,
+				'DISPLAY' => 'Mass'
+			],
+			'CORPORATE' => [
+				'ID' => 2,
+				'DISPLAY' => 'Corporate'
+			]
+		],
+		'Campaign' => [
 			'Status' => [
 				'ACTIVEAUTO' => [
 					'ID' => 1,
@@ -138,96 +416,6 @@ abstract readonly class CONST_MAPPING {
 				]
 			]
 		],
-		'OPERATORS' => [
-			'INCLUDE' => [
-				'ID' => 1,
-				'DISPLAY' => 'Include',
-				'MIN_PARAM' => 1
-			],
-			'EXCLUDE' => [
-				'ID' => 2,
-				'DISPLAY' => 'Exclude',
-				'MIN_PARAM' => 1
-			],
-			'BIGGER' => [
-				'ID' => 3,
-				'DISPLAY' => '>',
-				'MIN_PARAM' => 1
-			],
-			'BIGGER_EQUAL' => [
-				'ID' => 4,
-				'DISPLAY' => '>=',
-				'MIN_PARAM' => 1
-			],
-			'EQUAL' => [
-				'ID' => 5,
-				'DISPLAY' => '=',
-				'MIN_PARAM' => 1
-			],
-			'SMALLER_EQUAL' => [
-				'ID' => 6,
-				'DISPLAY' => '<=',
-				'MIN_PARAM' => 1
-			],
-			'SMALLER' => [
-				'ID' => 7,
-				'DISPLAY' => '<',
-				'MIN_PARAM' => 1
-			],
-			'BETWEEN' => [
-				'ID' => 8,
-				'DISPLAY' => 'Between (inclusive)',
-				'MIN_PARAM' => 2
-			]
-		],
-		'Disposition' => [
-			'Source' => [
-				'AGENT' => [
-					'ID' => 1,
-					'DISPLAY' => 'Agent'
-				],
-				'CALLRESULT' => [
-					'ID' => 2,
-					'DISPLAY' => 'Call Center'
-				],
-				'DCA' => [
-					'ID' => 3,
-					'DISPLAY' => 'DCA'
-				],
-				'OTHER' => [
-					'ID' => 4,
-					'DISPLAY' => 'Other'
-				]
-			]
-		],
-		'NPSI' => [
-			'Y' => [
-				'ID' => 1,
-				'DISPLAY' => 'Y'
-			],
-			'Y1' => [
-				'ID' => 2,
-				'DISPLAY' => 'Y1'
-			],
-			'N' => [
-				'ID' => 3,
-				'DISPLAY' => 'N'
-			],
-			'N1' => [
-				'ID' => 4,
-				'DISPLAY' => 'N1'
-			]
-		],
-		'CallGroup' => [
-			'MASS' => [
-				'ID' => 1,
-				'DISPLAY' => 'Mass'
-			],
-			'CORPORATE' => [
-				'ID' => 2,
-				'DISPLAY' => 'Corporate'
-			]
-		],
 		'Agent' => [
 			'Status' => [
 				'ACTIVE' => [
@@ -262,152 +450,6 @@ abstract readonly class CONST_MAPPING {
 					'ID' => 4,
 					'DISPLAY' => 'Obsolete'
 				]
-			]
-		],
-		'CRITERIA' => [
-			'PAYMENT_METHOD' => [
-				'ID' => 1,
-				'DISPLAY' => 'Payment Method',
-				'VARTYPE' => 'SELECTION',
-				'SELECTION' => [['ID'=>1],['ID'=>2]]
-			],
-			'DUNNING_FLAG' => [
-				'ID' => 2,
-				'DISPLAY' => 'Dunning',
-				'VARTYPE' => 'BOOLEAN'
-			],
-			'ACC_CREATION' => [
-				'ID' => 3,
-				'DISPLAY' => 'Account Creation Date',
-				'VARTYPE' => 'DATE'
-			],
-			'ACC_STATUS' => [
-				'ID' => 4,
-				'DISPLAY' => 'Account Status',
-				'VARTYPE' => 'NUMERIC'
-			],
-			'SUBS_STATUS' => [
-				'ID' => 5,
-				'DISPLAY' => 'Subscriber Status',
-				'VARTYPE' => 'NUMERIC'
-			],
-			'ACC_CAT' => [
-				'ID' => 6,
-				'DISPLAY' => 'Account Category',
-				'VARTYPE' => 'NUMERIC'
-			],
-			'CTC' => [
-				'ID' => 7,
-				'DISPLAY' => 'CTC',
-				'VARTYPE' => 'NUMERIC'
-			],
-			'BIG' => [
-				'ID' => 8,
-				'DISPLAY' => 'BIG Code',
-				'VARTYPE' => 'NUMERIC'
-			],
-			'NPSI' => [
-				'ID' => 9,
-				'DISPLAY' => 'NPSI',
-				'VARTYPE' => 'MULTI_SELECTION',
-				'SELECTION' => [['ID'=>1, 'DISPLAY'=>'Y'],['ID'=>2, 'DISPLAY'=>'Y1'],['ID'=>3, 'DISPLAY'=>'N'],['ID'=>4, 'DISPLAY'=>'N1']]
-			],
-			'BILLABLE' => [
-				'ID' => 10,
-				'DISPLAY' => 'Billable',
-				'VARTYPE' => 'BOOLEAN'
-			],
-			'OVERDUE_DAYS' => [
-				'ID' => 11,
-				'DISPLAY' => 'Overdue days',
-				'VARTYPE' => 'NUMERIC'
-			],
-			'ACC_RISK' => [
-				'ID' => 12,
-				'DISPLAY' => 'Account Risk',
-				'VARTYPE' => 'SELECTION',
-				'SELECTION' => [['ID'=>1, 'DISPLAY'=>'Low risk'],['ID'=>2, 'DISPLAY'=>'Mid risk'],['ID'=>3, 'DISPLAY'=>'High risk']]
-			],
-			'BILLCYCLE_TYPE' => [
-				'ID' => 13,
-				'DISPLAY' => 'Billcycle Type',
-				'VARTYPE' => 'NUMERIC'
-			],
-			'WRITEOFF_STATUS' => [
-				'ID' => 14,
-				'DISPLAY' => 'Writeoff Status',
-				'VARTYPE' => 'NUMERIC'
-			],
-			'WRITEOFF_TIME' => [
-				'ID' => 15,
-				'DISPLAY' => 'Writeoff Date',
-				'VARTYPE' => 'DATE'
-			],
-			'CREDITLIMIT' => [
-				'ID' => 16,
-				'DISPLAY' => 'Creditlimit ID',
-				'VARTYPE' => 'NUMERIC'
-			],
-			'TOTAL_DUE' => [
-				'ID' => 17,
-				'DISPLAY' => 'Total Due',
-				'VARTYPE' => 'NUMERIC'
-			],
-			'REDLIST' => [
-				'ID' => 18,
-				'DISPLAY' => 'Redlist Flag',
-				'VARTYPE' => 'BOOLEAN'
-			],
-			'PA' => [
-				'ID' => 19,
-				'DISPLAY' => 'PA Flag',
-				'VARTYPE' => 'BOOLEAN'
-			],
-			'PTP' => [
-				'ID' => 20,
-				'DISPLAY' => 'PTP',
-				'VARTYPE' => 'BOOLEAN'
-			],
-			'CBS_DUNNING' => [
-				'ID' => 21,
-				'DISPLAY' => 'CBS Dunning Type',
-				'VARTYPE' => 'SELECTION',
-				'SELECTION' => [['ID'=>1, 'DISPLAY'=>'Retail'],['ID'=>2, 'DISPLAY'=>'BB_Home'],['ID'=>3, 'DISPLAY'=>'Device contract'],['ID'=>8, 'DISPLAY'=>'Ent Fiber']]
-			],
-			'SUB_STATUS_REASON' => [
-				'ID' => 22,
-				'DISPLAY' => 'Subscriber Status Reason',
-				'VARTYPE' => 'SELECTION',
-				'SELECTION' => [['ID'=>3, 'DISPLAY'=>'VOLT_Deceased'],['ID'=>10, 'DISPLAY'=>'INVT_FRAUD'],['ID'=>11, 'DISPLAY'=>'INVT_XX']]
-			]
-		]
-	];
-	public const DCA = [
-		'GROUP' => [
-			'STANDARD' => [
-				'ID' => 1,
-				'DISPLAY' => 'DCA Group Standard',
-				'COL' => 'DCA_GROUP_STANDARD'
-			],
-			'SPDCA' => [
-				'ID' => 2,
-				'DISPLAY' => 'DCA Group SPDCA',
-				'COL' => 'DCA_GROUP_SPDCA'
-			],
-			'ADHOC' => [
-				'ID' => 3,
-				'DISPLAY' => 'DCA Group Ad Hoc',
-				'COL' => 'DCA_GROUP_ADHOC'
-			]
-		],
-		'STATUS' => [
-			'ACTIVE' => [
-				'ID' => 1,
-				'DISPLAY' => 'Active'
-			],
-			'INACTIVE' => [
-				'ID' => 2,
-				'DISPLAY' => 'Inactive'
 			]
 		]
 	];
@@ -1423,33 +1465,345 @@ abstract readonly class CONST_MAPPING {
 				]
 			],
 			'Bracket' => [
-				'UNDER30K' => [
+				'UNDER130' => [
 					'ID' => 1,
-					'DISPLAY' => 'Under 30,000'
+					'DISPLAY' => 'Up to 130000'
 				],
-				'UNDER40K' => [
+				'UNDER140' => [
 					'ID' => 2,
-					'DISPLAY' => '30,000 - below 40,000'
+					'DISPLAY' => 'Up to 140000'
 				],
-				'UNDER50K' => [
+				'UNDER150' => [
 					'ID' => 3,
-					'DISPLAY' => '40,000 - below 50,000'
+					'DISPLAY' => 'Up to 150000'
 				],
-				'UNDER60K' => [
+				'UNDER160' => [
 					'ID' => 4,
-					'DISPLAY' => '50,000 - below 60,000'
+					'DISPLAY' => 'Up to 160000'
 				],
-				'UNDER70K' => [
+				'UNDER170' => [
 					'ID' => 5,
-					'DISPLAY' => '60,000 - below 70,000'
+					'DISPLAY' => 'Up to 170000'
 				],
-				'UNDER80K' => [
+				'UNDER180' => [
 					'ID' => 6,
-					'DISPLAY' => '70,000 - below 80,000'
+					'DISPLAY' => 'Up to 180000'
 				],
-				'OVER80K' => [
+				'UNDER190' => [
 					'ID' => 7,
-					'DISPLAY' => '80,000 or above'
+					'DISPLAY' => 'Up to 190000'
+				],
+				'UNDER200' => [
+					'ID' => 8,
+					'DISPLAY' => 'Up to 200000'
+				],
+				'UNDER210' => [
+					'ID' => 9,
+					'DISPLAY' => 'Up to 210000'
+				],
+				'UNDER220' => [
+					'ID' => 10,
+					'DISPLAY' => 'Up to 220000'
+				],
+				'UNDER230' => [
+					'ID' => 11,
+					'DISPLAY' => 'Up to 230000'
+				],
+				'UNDER240' => [
+					'ID' => 12,
+					'DISPLAY' => 'Up to 240000'
+				],
+				'UNDER250' => [
+					'ID' => 13,
+					'DISPLAY' => 'Up to 250000'
+				],
+				'UNDER260' => [
+					'ID' => 14,
+					'DISPLAY' => 'Up to 260000'
+				],
+				'UNDER270' => [
+					'ID' => 15,
+					'DISPLAY' => 'Up to 270000'
+				],
+				'UNDER280' => [
+					'ID' => 16,
+					'DISPLAY' => 'Up to 280000'
+				],
+				'UNDER290' => [
+					'ID' => 17,
+					'DISPLAY' => 'Up to 290000'
+				],
+				'UNDER300' => [
+					'ID' => 18,
+					'DISPLAY' => 'Up to 300000'
+				],
+				'UNDER310' => [
+					'ID' => 19,
+					'DISPLAY' => 'Up to 310000'
+				],
+				'UNDER320' => [
+					'ID' => 20,
+					'DISPLAY' => 'Up to 320000'
+				],
+				'UNDER330' => [
+					'ID' => 21,
+					'DISPLAY' => 'Up to 330000'
+				],
+				'UNDER340' => [
+					'ID' => 22,
+					'DISPLAY' => 'Up to 340000'
+				],
+				'UNDER350' => [
+					'ID' => 23,
+					'DISPLAY' => 'Up to 350000'
+				],
+				'UNDER360' => [
+					'ID' => 24,
+					'DISPLAY' => 'Up to 360000'
+				],
+				'UNDER370' => [
+					'ID' => 25,
+					'DISPLAY' => 'Up to 370000'
+				],
+				'UNDER380' => [
+					'ID' => 26,
+					'DISPLAY' => 'Up to 380000'
+				],
+				'UNDER390' => [
+					'ID' => 27,
+					'DISPLAY' => 'Up to 390000'
+				],
+				'UNDER400' => [
+					'ID' => 28,
+					'DISPLAY' => 'Up to 400000'
+				],
+				'UNDER410' => [
+					'ID' => 29,
+					'DISPLAY' => 'Up to 410000'
+				],
+				'UNDER420' => [
+					'ID' => 30,
+					'DISPLAY' => 'Up to 420000'
+				],
+				'UNDER430' => [
+					'ID' => 31,
+					'DISPLAY' => 'Up to 430000'
+				],
+				'UNDER440' => [
+					'ID' => 32,
+					'DISPLAY' => 'Up to 440000'
+				],
+				'UNDER450' => [
+					'ID' => 33,
+					'DISPLAY' => 'Up to 450000'
+				],
+				'UNDER460' => [
+					'ID' => 34,
+					'DISPLAY' => 'Up to 460000'
+				],
+				'UNDER470' => [
+					'ID' => 35,
+					'DISPLAY' => 'Up to 470000'
+				],
+				'UNDER480' => [
+					'ID' => 36,
+					'DISPLAY' => 'Up to 480000'
+				],
+				'UNDER490' => [
+					'ID' => 37,
+					'DISPLAY' => 'Up to 490000'
+				],
+				'UNDER500' => [
+					'ID' => 38,
+					'DISPLAY' => 'Up to 500000'
+				],
+				'UNDER510' => [
+					'ID' => 39,
+					'DISPLAY' => 'Up to 510000'
+				],
+				'UNDER520' => [
+					'ID' => 40,
+					'DISPLAY' => 'Up to 520000'
+				],
+				'UNDER530' => [
+					'ID' => 41,
+					'DISPLAY' => 'Up to 530000'
+				],
+				'UNDER540' => [
+					'ID' => 42,
+					'DISPLAY' => 'Up to 540000'
+				],
+				'UNDER550' => [
+					'ID' => 43,
+					'DISPLAY' => 'Up to 550000'
+				],
+				'UNDER560' => [
+					'ID' => 44,
+					'DISPLAY' => 'Up to 560000'
+				],
+				'UNDER570' => [
+					'ID' => 45,
+					'DISPLAY' => 'Up to 570000'
+				],
+				'UNDER580' => [
+					'ID' => 46,
+					'DISPLAY' => 'Up to 580000'
+				],
+				'UNDER590' => [
+					'ID' => 47,
+					'DISPLAY' => 'Up to 590000'
+				],
+				'UNDER600' => [
+					'ID' => 48,
+					'DISPLAY' => 'Up to 600000'
+				],
+				'UNDER610' => [
+					'ID' => 49,
+					'DISPLAY' => 'Up to 610000'
+				],
+				'UNDER620' => [
+					'ID' => 50,
+					'DISPLAY' => 'Up to 620000'
+				],
+				'UNDER630' => [
+					'ID' => 51,
+					'DISPLAY' => 'Up to 630000'
+				],
+				'UNDER640' => [
+					'ID' => 52,
+					'DISPLAY' => 'Up to 640000'
+				],
+				'UNDER650' => [
+					'ID' => 53,
+					'DISPLAY' => 'Up to 650000'
+				],
+				'UNDER660' => [
+					'ID' => 54,
+					'DISPLAY' => 'Up to 660000'
+				],
+				'UNDER670' => [
+					'ID' => 55,
+					'DISPLAY' => 'Up to 670000'
+				],
+				'UNDER680' => [
+					'ID' => 56,
+					'DISPLAY' => 'Up to 680000'
+				],
+				'UNDER690' => [
+					'ID' => 57,
+					'DISPLAY' => 'Up to 690000'
+				],
+				'UNDER700' => [
+					'ID' => 58,
+					'DISPLAY' => 'Up to 700000'
+				],
+				'UNDER710' => [
+					'ID' => 59,
+					'DISPLAY' => 'Up to 710000'
+				],
+				'UNDER720' => [
+					'ID' => 60,
+					'DISPLAY' => 'Up to 720000'
+				],
+				'UNDER730' => [
+					'ID' => 61,
+					'DISPLAY' => 'Up to 730000'
+				],
+				'UNDER740' => [
+					'ID' => 62,
+					'DISPLAY' => 'Up to 740000'
+				],
+				'UNDER750' => [
+					'ID' => 63,
+					'DISPLAY' => 'Up to 750000'
+				],
+				'UNDER760' => [
+					'ID' => 64,
+					'DISPLAY' => 'Up to 760000'
+				],
+				'UNDER770' => [
+					'ID' => 65,
+					'DISPLAY' => 'Up to 770000'
+				],
+				'UNDER780' => [
+					'ID' => 66,
+					'DISPLAY' => 'Up to 780000'
+				],
+				'UNDER790' => [
+					'ID' => 67,
+					'DISPLAY' => 'Up to 790000'
+				],
+				'UNDER800' => [
+					'ID' => 68,
+					'DISPLAY' => 'Up to 800000'
+				],
+				'UNDER810' => [
+					'ID' => 69,
+					'DISPLAY' => 'Up to 810000'
+				],
+				'UNDER820' => [
+					'ID' => 70,
+					'DISPLAY' => 'Up to 820000'
+				],
+				'UNDER830' => [
+					'ID' => 71,
+					'DISPLAY' => 'Up to 830000'
+				],
+				'UNDER840' => [
+					'ID' => 72,
+					'DISPLAY' => 'Up to 840000'
+				],
+				'UNDER850' => [
+					'ID' => 73,
+					'DISPLAY' => 'Up to 850000'
+				],
+				'UNDER860' => [
+					'ID' => 74,
+					'DISPLAY' => 'Up to 860000'
+				],
+				'UNDER870' => [
+					'ID' => 75,
+					'DISPLAY' => 'Up to 870000'
+				],
+				'UNDER880' => [
+					'ID' => 76,
+					'DISPLAY' => 'Up to 880000'
+				],
+				'UNDER890' => [
+					'ID' => 77,
+					'DISPLAY' => 'Up to 890000'
+				],
+				'UNDER900' => [
+					'ID' => 78,
+					'DISPLAY' => 'Up to 900000'
+				],
+				'UNDER910' => [
+					'ID' => 79,
+					'DISPLAY' => 'Up to 910000'
+				],
+				'UNDER920' => [
+					'ID' => 80,
+					'DISPLAY' => 'Up to 920000'
+				],
+				'UNDER930' => [
+					'ID' => 81,
+					'DISPLAY' => 'Up to 930000'
+				],
+				'UNDER940' => [
+					'ID' => 82,
+					'DISPLAY' => 'Up to 940000'
+				],
+				'UNDER950' => [
+					'ID' => 83,
+					'DISPLAY' => 'Up to 950000'
+				],
+				'UNDER960' => [
+					'ID' => 84,
+					'DISPLAY' => 'Up to 960000'
+				],
+				'MAX' => [
+					'ID' => 85,
+					'DISPLAY' => 'Over 960000'
 				]
 			]
 		],

@@ -160,13 +160,13 @@ export async function renderDunningGroupSetupTab(activeTab) {
                             console.log(dunningLogics);
 
 
-                            const criteriaVersionTable = document.getElementById('criteria-version-table-body');
-                            const npsiList = Object.values(dunningNPSI);
+                            const entryCriteriaVersionTable = document.getElementById('entry-criteria-version-table-body');
+                            
                             const operatorList  =  Object.values(DunningOperators);
                             const criteriaList =  Object.values(dunningCriteria);
 
                             let criteriaName,operatorName, values,match;
-                            dunningLogics.forEach( criteria => {
+                            dunningLogics.entry_logics.forEach( criteria => {
                                 
                                 match = criteriaList.find(item => item.ID == criteria.criteria);
                                 criteriaName = match ? match.DISPLAY : "";
@@ -175,13 +175,54 @@ export async function renderDunningGroupSetupTab(activeTab) {
                                 operatorName = match ? match.DISPLAY : "";
 
                                 values = criteria.values;
-                                if (criteria.criteria == 9 ) { // NPSI
-                                    values = criteria.values.map(savedId => {
-                                        // Find the matching item in dunningNPSI by comparing IDs
-                                        const match = npsiList.find(item => item.ID == savedId);
-                                        return match ? match.DISPLAY : savedId;
-                                    }).join(', ');
+                                if (criteria.criteria == 1 ||
+                                    criteria.criteria == 2 ||       // Boolean
+                                    criteria.criteria == 4 ||
+                                    criteria.criteria == 5 ||
+                                    criteria.criteria == 9 ||       
+                                    criteria.criteria == 10 ||      // Boolean
+                                    criteria.criteria == 12 || 
+                                    criteria.criteria == 18 ||      // Boolean
+                                    criteria.criteria == 19 || 
+                                    criteria.criteria == 20 ||
+                                    criteria.criteria == 21 ||
+                                    criteria.criteria == 22 
 
+                                    
+                                ) { // NPSI
+
+                                    if (criteria.criteria == 2 ||
+                                        criteria.criteria == 10 ||
+                                        criteria.criteria == 18 
+                                    ){
+                                        values = criteria.values == 0 ? "No" : "Yes";
+                                    }
+                                    else {
+
+                                        // const dunningCriteria = criteriaList.NPSI;
+                                        // console.log(dunningCriteria.NPSI);
+                                        const targetId = Number(criteria.criteria); 
+                                        const conf = criteriaList.find(item => item.ID === targetId);
+                                        const list = conf.SELECTION;
+
+
+                                        
+                                        let valuesArray = [];
+                                        if (Array.isArray(criteria.values)) {
+                                            valuesArray = criteria.values.length === 1 && typeof criteria.values[0] === 'string'
+                                                ? criteria.values[0].split(',')
+                                                : criteria.values;
+                                        } else if (typeof criteria.values === 'string') {
+                                            valuesArray = criteria.values.split(',');
+                                        }
+
+                                        // 2. Map over the isolated individual IDs cleanly
+                                        values = valuesArray.map(savedId => {
+                                            // Find the matching item in your list by comparing individual IDs
+                                            const match = list.find(item => item.ID == savedId);
+                                            return match ? match.DISPLAY : savedId;
+                                        }).join(', ');
+                                    }
                                 }
 
                                 criteriaContent += `
@@ -201,7 +242,85 @@ export async function renderDunningGroupSetupTab(activeTab) {
                                 
                             });
 
-                            criteriaVersionTable.innerHTML = criteriaContent;
+                            entryCriteriaVersionTable.innerHTML = criteriaContent;
+
+                            let exitCriteriaContent;
+                            const exitCriteriaVersionTable = document.getElementById('exit-criteria-version-table-body');
+                            dunningLogics.exit_logics.forEach( criteria => {
+                                
+                                match = criteriaList.find(item => item.ID == criteria.criteria);
+                                criteriaName = match ? match.DISPLAY : "";
+
+                                match = operatorList.find(item => item.ID == criteria.operator);
+                                operatorName = match ? match.DISPLAY : "";
+
+                                values = criteria.values;
+                                if (criteria.criteria == 1 ||
+                                    criteria.criteria == 2 ||       // Boolean
+                                    criteria.criteria == 4 ||
+                                    criteria.criteria == 5 ||
+                                    criteria.criteria == 9 ||       
+                                    criteria.criteria == 10 ||      // Boolean
+                                    criteria.criteria == 12 || 
+                                    criteria.criteria == 18 ||      // Boolean
+                                    criteria.criteria == 19 || 
+                                    criteria.criteria == 20 ||
+                                    criteria.criteria == 21 ||
+                                    criteria.criteria == 22 
+
+                                    
+                                ) { // NPSI
+
+                                    if (criteria.criteria == 2 ||
+                                        criteria.criteria == 10 ||
+                                        criteria.criteria == 18 
+                                    ){
+                                        values = criteria.values == 0 ? "No" : "Yes";
+                                    }
+                                    else {
+
+                                        // const dunningCriteria = criteriaList.NPSI;
+                                        // console.log(dunningCriteria.NPSI);
+                                        const targetId = Number(criteria.criteria); 
+                                        const conf = criteriaList.find(item => item.ID === targetId);
+                                        const list = conf.SELECTION;
+
+
+                                        
+                                        let valuesArray = [];
+                                        if (Array.isArray(criteria.values)) {
+                                            valuesArray = criteria.values.length === 1 && typeof criteria.values[0] === 'string'
+                                                ? criteria.values[0].split(',')
+                                                : criteria.values;
+                                        } else if (typeof criteria.values === 'string') {
+                                            valuesArray = criteria.values.split(',');
+                                        }
+
+                                        // 2. Map over the isolated individual IDs cleanly
+                                        values = valuesArray.map(savedId => {
+                                            // Find the matching item in your list by comparing individual IDs
+                                            const match = list.find(item => item.ID == savedId);
+                                            return match ? match.DISPLAY : savedId;
+                                        }).join(', ');
+                                    }
+                                }
+
+                                exitCriteriaContent += `
+                                    <tr>
+                                        <td>
+                                            ${criteriaName}
+                                        </td>
+                                        <td>
+                                            ${operatorName}
+                                        </td>
+                                        <td>
+                                            ${values}
+                                        </td>
+                                    </tr>
+                                `;                                
+                            });
+                            exitCriteriaVersionTable.innerHTML = exitCriteriaContent;
+
                             criteriaModal.show();
                         }
                     }
@@ -225,75 +344,258 @@ export async function renderDunningGroupSetupTab(activeTab) {
                         let checkboxElement;
                         let optionElement;
                         let valueElement;
+                        let valueEndElement;
                         let valueString;
                         
                         const url = `${API_BASE}/getMapping.php`;
                         const DunningJson = await fetchAPI(url, body);
                         const dunningCriteria = DunningJson.CRITERIA;
 
-                        dunningLogics.forEach(  function (criteria) {
-                                console.log(criteria);
-                                // 1. Find the VARTYPE configuration from your dunningCriteria object
-                                const criteriaConfig = Object.values(dunningCriteria).find(item => item.ID == criteria.criteria);
-                                const vartype = criteriaConfig ? criteriaConfig.VARTYPE : null;
-                                console.log(`Criteria ID: ${criteria.criteria}, VARTYPE: ${vartype}`);
+                        
+                        function displayCriteria( criteria, display) {
+                            
 
-                                
+                            console.log(criteria);
+                            // 1. Find the VARTYPE configuration from your dunningCriteria object
+                            const criteriaConfig = Object.values(dunningCriteria).find(item => item.ID == criteria.criteria);
+                            const vartype = criteriaConfig ? criteriaConfig.VARTYPE : null;
+                            console.log(`Criteria ID: ${criteria.criteria}, VARTYPE: ${vartype}`);
 
-                                checkboxElement = document.getElementById(`entry-crit-${criteria.criteria}`);
-                                checkboxElement.checked = true;
+                            checkboxElement = document.getElementById(`${display}-crit-${criteria.criteria}`);
+                            checkboxElement.checked = true;
 
-                                optionElement = document.getElementById(`entry-crit-${criteria.criteria}-option`);
-                                console.log("criteria operator: " + criteria.operator);
-                                optionElement.value = criteria.operator;
+                            optionElement = document.getElementById(`${display}-crit-${criteria.criteria}-option`);
+                            console.log("criteria operator: " + criteria.operator);
+                            optionElement.value = criteria.operator;
 
-                                valueElement = document.getElementById(`entry-crit-${criteria.criteria}-value`);
-                                // 2. Handle assignments dynamically based on VARTYPE
-                                if (vartype === "SELECTION" || vartype === "MULTI_SELECTION" ) {
-                                    const tomselect = valueElement.tomselect;
-                                    if (tomselect) {
-                                        tomselect.clear(true); // Clear without firing change event
+                            valueElement = document.getElementById(`${display}-crit-${criteria.criteria}-value`);
+                            valueEndElement = document.getElementById(`${display}-crit-${criteria.criteria}-end-value`);
+                            
 
-                                        const selectionOptions = criteriaConfig.SELECTION || [];
-                                        const formattedOptions = criteria.values.map(savedId => {
-                                            const match = selectionOptions.find(item => item.ID == savedId);
-                                            return {
-                                                value: savedId,
-                                                text: match ? (match.DISPLAY || match.ID) : savedId
-                                            };
+                            // 2. Handle assignments dynamically based on VARTYPE
+                            if (vartype === "SELECTION" || vartype === "MULTI_SELECTION" ) {
+                                let tomselect = valueElement.tomselect;
+                                if (tomselect) {
+                                    tomselect.clear(true); // Clear without firing change event
+
+                                    
+                                    // 1. CRITICAL: Flatten ["1,3,2"] into a clean flat array: ['1', '3', '2']
+                                    let valuesArray = [];
+                                    if (Array.isArray(criteria.values)) {
+                                        valuesArray = criteria.values.length === 1 && typeof criteria.values[0] === 'string'
+                                            ? criteria.values[0].split(',')
+                                            : criteria.values;
+                                    } else if (typeof criteria.values === 'string') {
+                                        valuesArray = criteria.values.split(',');
+                                    }
+
+                                    // 2. Map the flattened individual IDs to their correct friendly display labels
+                                    const selectionOptions = criteriaConfig.SELECTION || [];
+                                    const formattedOptions = valuesArray.map(savedId => {
+                                        const match = selectionOptions.find(item => item.ID == savedId);
+                                        return {
+                                            value: savedId,
+                                            text: match ? (match.DISPLAY || match.ID) : savedId
+                                        };
+                                    });
+                                    
+
+                                    if ( criteria.operator == 3 
+                                        || criteria.operator == 4
+                                        || criteria.operator == 5
+                                        || criteria.operator == 6
+                                        || criteria.operator == 7
+                                        
+                                    ) {
+                                        console.log("convert tomselect to single selection");
+                                        //Make tomselect select selection if BIGGER, BIGGER_EQUAL, EQUAL, SMALLER_EQUAL, SMALLER
+                                        tomselect.destroy();
+                                        tomselect = new TomSelect(valueElement, {
+                                            // plugins: ['remove_button'],
+                                            create: false,
+                                            persist: false,
+                                            placeholder: 'Input Values...',
+                                            maxItems: 1,
+                                            createOnBlur: true,
                                         });
-                                        tomselect.addOptions(formattedOptions);
-                                        tomselect.setValue(criteria.values, true);
+                                    }
+                                    else {
+                                        console.log("convert tomselect to multi selection");
+                                        //Make tomselect select selection if BIGGER, BIGGER_EQUAL, EQUAL, SMALLER_EQUAL, SMALLER
+                                        tomselect.destroy();
+                                        tomselect = new TomSelect(valueElement, {
+                                            // plugins: ['remove_button'],
+                                            create: false,
+                                            persist: false,
+                                            placeholder: 'Input Values...',
+                                            maxItems: null,
+                                            createOnBlur: true
+                                        });
+                                    }
+                                    tomselect.addOptions(formattedOptions);
+
+                                    // const valuesArray = criteria.values.split(',');
+                                    console.log("Setting split multiselect values:", valuesArray);
+                                    tomselect.setValue(valuesArray);
+                                }
+                            }
+                            else if (vartype === "BOOLEAN") {
+                                const tomselect = valueElement.tomselect;
+                                if (tomselect) {
+                                    tomselect.clear(true); // Clear without firing change event
+
+                                    let valuesArray = [];
+                                    if (Array.isArray(criteria.values)) {
+                                        valuesArray = criteria.values.length === 1 && typeof criteria.values[0] === 'string'
+                                            ? criteria.values[0].split(',')
+                                            : criteria.values;
+                                    } else if (typeof criteria.values === 'string') {
+                                        valuesArray = criteria.values.split(',');
+                                    }
+
+                                    // Convert criteria.values array into the { value, text } objects TomSelect needs
+                                    const selectionOptions = [
+                                        { ID: 1, DISPLAY: "Yes" },
+                                        { ID: 0, DISPLAY: "No" }
+                                    ];
+                                    const formattedOptions = valuesArray.map(savedId => {
+                                        const match = selectionOptions.find(item => item.ID == savedId);
+                                        return {
+                                            value: savedId,
+                                            text: match ? (match.DISPLAY || match.ID) : savedId
+                                        };
+                                    });
+
+                                    console.log(formattedOptions);
+                                    console.log(criteria.values);
+                                    tomselect.addOptions(formattedOptions);
+                                    tomselect.setValue(criteria.values, true);
+                                }
+                            }
+                            else if (vartype === "DATE") {
+                                const defaultValue = criteria.values;
+                                valueElement.value = defaultValue[0] !== undefined ? defaultValue[0] : '';
+
+                                if ( valueEndElement ) {
+                                    if (criteria.operator == 8 ) {
+                                        valueEndElement.value = defaultValue[1] ? defaultValue[1] : '';
+                                        valueEndElement.classList.remove("d-none");
+                                    }
+                                    else {
+                                        valueEndElement.value = "";
+                                        valueEndElement.classList.add("d-none");
                                     }
                                 }
-                                else if (vartype === "BOOLEAN") {
-                                    const tomselect = valueElement.tomselect;
-                                    if (tomselect) {
-                                        tomselect.clear(true); // Clear without firing change event
+                            }
+                            else {
 
-                                        // Convert criteria.values array into the { value, text } objects TomSelect needs
-                                        const formattedOptions = criteria.values.map(savedId => {
-                                            // Normalise value to string/number for accurate checks
-                                            const normalizedId = String(savedId); 
-                                            
-                                            return {
-                                                value: savedId,
-                                                text: normalizedId === "1" ? "True" : "False"
-                                            };
+                                if ( vartype === "NUMERIC" ){
+                                    if ( criteria.operator == 1 || criteria.operator == 2 ) {
+                                        console.log(criteria.values);
+                                        let numericValueArray = [];
+
+                                        if (criteria.values !== undefined && criteria.values !== null && criteria.values !== '') {
+                                            if (typeof criteria.values === 'string') {
+                                                numericValueArray = criteria.values.split(',');
+                                            } else {
+                                                // If it's already a number or single value, wrap it in an array
+                                                numericValueArray = criteria.values[0].split(',');
+                                                // console.log("2: " + numericValueArray);
+                                            }
+                                        }
+                                        let tomselect = valueElement.tomselect;
+                                        if (tomselect) {
+                                            tomselect.destroy();
+                                        }
+                                        tomselect = new TomSelect(valueElement, {
+                                            plugins: ['remove_button'],
+                                            create: true,
+                                            persist: false,
+                                            placeholder: 'Input Values...',
+                                            maxItems: null,
+                                            createOnBlur: true
                                         });
 
-                                        tomselect.addOptions(formattedOptions);
-                                        tomselect.setValue(criteria.values, true);
+                                        numericValueArray.forEach(val => {
+                                            tomselect.addOption({ value: val, text: val });
+                                        });
+                                        console.log(numericValueArray);
+                                        tomselect.setValue(numericValueArray);
+                                        
+                                    }
+                                    else {
+                                        console.log("overdue date: ");
+                                        console.log(criteria.values);
+                                        let tomselect = valueElement.tomselect;
+                                        if (tomselect) {
+                                            tomselect.destroy();
+                                        }
+                                        tomselect = new TomSelect(valueElement, {
+                                            plugins: ['remove_button'],
+                                            create: true,
+                                            persist: false,
+                                            placeholder: 'Input Values...',
+                                            maxItems: 1,
+                                            createOnBlur: true
+                                        });
+                                        tomselect.addOption({ value: criteria.values[0], text: criteria.values[0] });
+                                        tomselect.setValue(criteria.values[0]);
                                     }
                                 }
                                 else {
                                     // Standard DOM elements (Inputs, Date Pickers, Boolean Drops) do not use TomSelect
                                     // Pull the raw scalar value safely out of your criteria.values array
-                                    const defaultValue = Array.isArray(criteria.values) ? criteria.values[0] : criteria.values;
-                                    valueElement.value = defaultValue !== undefined ? defaultValue : '';
-                                }
+                                    const defaultValue = criteria.values;
+                                    valueElement.value = defaultValue[0] !== undefined ? defaultValue[0] : '';
 
+                                    if ( valueEndElement ) {
+                                        if (criteria.operator == 8 ) {
+                                            valueEndElement.value = defaultValue[1] ? defaultValue[1] : '';
+                                            valueEndElement.classList.remove("d-none");
+                                        }
+
+                                        else {
+                                            valueEndElement.value = "";
+                                            valueEndElement.classList.add("d-none");
+                                        }
+                                    }
+                                }
+                            }
+
+                        
+                        }
+
+                        // Reset all criteria field before display
+                        const campaignCriterias = document.querySelectorAll('.campaign-criterias');
+                        campaignCriterias.forEach(ele =>  {
+                            const inputs = ele.querySelectorAll('input, select');
+                            inputs.forEach(inputElement => {
+                                if (inputElement.tomselect) {
+                                    inputElement.tomselect.clear(true);
+                                }
+                                else {
+                                    inputElement.value = "";
+                                }
                             });
+                        });
+
+                        dunningLogics.entry_logics.forEach(  function (criteria) {
+                            displayCriteria(criteria, "entry");
+                        });
+
+                        // dunningLogics.exit_logics
+                        dunningLogics.exit_logics.forEach(  function (criteria) {
+                            displayCriteria(criteria, "exit");
+                        });
+
+                        // const critOperatorsSelect = document.querySelectorAll('.crit-operators-select');
+                        // critOperatorsSelect.forEach(el => {
+                        //     // 1. Create a native JavaScript change event
+                        //     const event = new Event('change', { bubbles: true });
+                            
+                        //     // 2. Dispatch/Trigger the event on the select element
+                        //     el.dispatchEvent(event);
+                        // });
                     }
 
                     const createDunningVersionBtn = e.target.closest('.btn-dunning-group-create-version');
@@ -429,6 +731,10 @@ export async function renderDunningGroupSetupTab(activeTab) {
 
                 const formData = new FormData(editDunningVersionForm);
                 
+                console.log("Form Data Contents:", Object.fromEntries(formData.entries()));
+                console.log(formData);
+                console.log(formData.entries());
+
                 // 1. Initialize structured payload base
                 const body = {
                     dunningId: formData.get('dunningId'),
@@ -436,30 +742,98 @@ export async function renderDunningGroupSetupTab(activeTab) {
                     version: formData.get('version'),
                     status: formData.get('status'),
                     remark: formData.get('remark'),
-                    criteria: {} // Initialize clean nested criteria object
+                    entryLogics: {}, // Initialize clean nested criteria object
+                    exitLogics: {} // Initialize clean nested criteria object
                 };
 
-                // 2. Loop through entries to nest criteria fields matching criteria[X][Y]
+
+                // 2. Loop through entries to nest entry criteria fields matching criteria[X][Y]
                 for (let [key, value] of formData.entries()) {
-                    const match = key.match(/^entry_criteria\[(\d+)\]\[(\w+)\]$/);
+                    console.log("key:" + key + " value: " + value);
+                    // const match = key.match(/^entry\[(\d+)\]\[(\w+)\]$/);
+                    const match = key.match(/^entry\[(\d+)\]\[(\w+)\](?:\[(end)\])?$/);
                     if (match) {
                         const index = match[1];
                         const field = match[2];
+                        const isEnd = match[3] === 'end';
                         
-                        if (!body.criteria[index]) {
-                            body.criteria[index] = {};
+                        if (!body.entryLogics[index]) {
+                            body.entryLogics[index] = {};
                         }
-                        console.log("index: " + index + " value: " + value);
+
+                        if ( field == "value" ) {
+                            console.log("check if input element a tomselect: " + key);
+                            const element = document.querySelector(`[name="${CSS.escape(key)}"]`);
+                            if (element && element.tomSelect) {
+                                console.log("element " + index + " is tomselect textfield");
+                                value = element.tomSelect.getValue();
+                            }
+                        }
+                        
+
+                        console.log("Entry index: " + index + " field: " + field + " value: " + value);
                         // If the field doesn't exist yet, initialize it as the value
-                        if (!body.criteria[index][field]) {
-                            body.criteria[index][field] = value;
+
+                        if (isEnd) {
+                            console.log("isEnd value: " + value);
+                            // Ensure the container is an object to hold standard/end properties safely
+                            if (typeof body.entryLogics[index][field] !== 'object' || body.entryLogics[index][field] === null) {
+                                const existingStart = body.entryLogics[index][field] || "";
+                                body.entryLogics[index][field] = { start: existingStart, end: "" };
+                            }
+                            body.entryLogics[index][field].end = value;
+                            console.log(body.entryLogics[index][field].end);
                         } else {
-                            // Append with a comma if it's a multiple select value
-                            body.criteria[index][field] += `,${value}`;
+                            // Handle standard fields (and merge into an object if an [end] came first)
+                            if (body.entryLogics[index][field] && typeof body.entryLogics[index][field] === 'object') {
+                                body.entryLogics[index][field].start = value;
+                            } else if (!body.entryLogics[index][field]) {
+                                body.entryLogics[index][field] = value;
+                            } else {
+                                // Append with a comma if it's a multiple select value
+                                body.entryLogics[index][field] += `,${value}`;
+                            }
                         }
+
                     }
+
+                    const exitMatch = key.match(/^exit\[(\d+)\]\[(\w+)\](?:\[(end)\])?$/);
+                    if (exitMatch) {
+                        const index = exitMatch[1];
+                        const field = exitMatch[2];
+                        const isEnd = exitMatch[3] === 'end';
+                        
+                        if (!body.exitLogics[index]) {
+                            body.exitLogics[index] = {};
+                        }
+
+                        console.log("Exit index: " + index + " field: " + field + " value: " + value);
+                        // If the field doesn't exist yet, initialize it as the value
+                        if (isEnd) {
+                            console.log("isEnd value: " + value);
+                            // Ensure the container is an object to hold standard/end properties safely
+                            if (typeof body.exitLogics[index][field] !== 'object' || body.exitLogics[index][field] === null) {
+                                const existingStart = body.entryLogics[index][field] || "";
+                                body.exitLogics[index][field] = { start: existingStart, end: "" };
+                            }
+                            body.exitLogics[index][field].end = value;
+                            console.log(body.exitLogics[index][field].end);
+                        } else {
+                            // Handle standard fields (and merge into an object if an [end] came first)
+                            if (body.exitLogics[index][field] && typeof body.exitLogics[index][field] === 'object') {
+                                body.exitLogics[index][field].start = value;
+                            } else if (!body.exitLogics[index][field]) {
+                                body.exitLogics[index][field] = value;
+                            } else {
+                                // Append with a comma if it's a multiple select value
+                                body.exitLogics[index][field] += `,${value}`;
+                            }
+                        }
+                    }                    
                 }
-                let url ;
+
+                console.log( body.entryLogics );
+                let url;
                 let keyword;
                 if ( formData.get("action") == "edit" ) {
                     url = `${API_BASE}/dunningGroup.php?endpoint=edit_dunning_version`;
@@ -480,6 +854,12 @@ export async function renderDunningGroupSetupTab(activeTab) {
                         
                         if (responseJson.error_code != 0 ) {
                             document.getElementById('btn-submit-dunning-version-form').disabled = false;
+
+                            const dunningGroupId = document.getElementById('dunning-group-version-dunning-id-edit');
+                            const dunningGroupPrioirty = document.getElementById('dunning-group-version-dunning-priority-edit');
+                            const dunningGroupName = document.getElementById('dunning-version-form-edit-dunning-name');
+
+                            await loadDunningVersionTable(dunningGroupId, dunningGroupPriority, dunningGroupName, true);
                         }
                         else {
                             document.getElementById('btn-submit-dunning-version-form').disabled = true;
@@ -501,7 +881,7 @@ export async function renderDunningGroupSetupTab(activeTab) {
             });
             
 
-        }, 2500);
+        }, 3000);
         
         return html
 }

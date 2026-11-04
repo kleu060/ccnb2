@@ -13,9 +13,9 @@ let activeAssignmentListTable = null;
 const columnsConfig = {
     activeListAssignment: [
         { title: "Customer name", data: "customer_name" },
-        { title: "Customer ID", data: "cust_id" },
+        { title: "CUST_ID", data: "cust_id" },
         {
-            title: "Account Code",
+            title: "Account Number",
             data: "account_code",
             render: function(data, type, row, meta) {
                 if (type === 'display') {
@@ -26,8 +26,26 @@ const columnsConfig = {
         },
         { title: "MSISDN", data: "msisdn" },
         { title: "ICCID", data: "iccid" },
-        { title: "Outstanding Balance", data: "total_due" },
-        { title: "Aging Balance", data: "total_overdue" },
+        { 
+            title: "Outstanding Balance", 
+            data: "total_due",
+            render: function(data, type, row, meta) {
+                if (type === 'display' && data != null) {
+                    return (parseFloat(data) / 100).toFixed(2);
+                }
+                return data;
+            }
+        },
+        { 
+            title: "Aging Balance", 
+            data: "total_overdue",
+            render: function(data, type, row, meta) {
+                if (type === 'display' && data != null) {
+                    return (parseFloat(data) / 100).toFixed(2);
+                }
+                return data;
+            }
+        }
     ]
 };
 

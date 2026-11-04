@@ -18,29 +18,28 @@ export async function rendorAccountDetailSection(tab) {
                 
                 <div class="row">
                     <div class="col-4">
-                        <div class="">
-                            <label class="d-block">Account Code</label>
+                        <div class="field-group-block">
+                            <label class="d-block">Account Number</label>
                             <span class="fs-l fw-bold" x-text="account.acc_code"  id="${tab}-account-code-acc-code"></span>
                         </div>
                     </div>
                     <div class="col-4">
-                        <div class="">
-                            <label class="d-block">Customer ID</label>
+                        <div class="field-group-block">
+                            <label class="d-block">CUST_ID</label>
                             <span class="fs-l fw-bold" x-text="account.cust_id" id="${tab}-account-code-customer-id"></span>
                         </div>
-                        <div class="">
-                            <label class="d-block">Billable</label>
+                        <div class="field-group-block">
                             <span class="fs-l fw-bold"  x-text="account.billable"></span>
                         </div>
                     </div>
                     
                     <div class="col-4">
-                        <div class="">
-                            <label class="d-block">Account ID</label>
+                        <div class="field-group-block">
+                            <label class="d-block">ACCT_ID</label>
                             <span class="fs-l fw-bold" id="${tab}-account-code-acc-id" x-text="account.acc_id"></span>
                         </div>
                         <div class="">
-                            <label class="d-block">Parent Account ID</label>
+                            <label class="d-block">Parent Account Number</label>
                             <span class="fs-l fw-bold" x-text="account.parent_acc_id"></span>
                         </div>
                     </div>

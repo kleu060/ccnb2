@@ -110,15 +110,49 @@ export const mockData = {
     ],
     dcaManageData: [
         {
-            action: '<button class="btn btn-primary btn-dca-dispatch">Dispatch</button>',
-            id: '400101',
-            campaign_name: 'MASS 61 - 120',
-            dunning_group: 'MASS DCA',
-            type: '2',
-            overdue_days: '61',
-            validity: '60',
-            status: '2',
-
+            action: `<button class="btn btn-primary btn-dca-manage-download">Download</button>
+                        <button class="btn btn-primary btn-dca-manage-assigned-dca">Assigned DCA</button>
+                    `,
+            batch_id: '2026101201',
+            date: '2026-10-12',
+            account_count: '1323',
+            total_amount: '232300.1',
+        },
+        {
+            action: `<button class="btn btn-primary btn-dca-manage-download">Download</button>
+                        <button class="btn btn-primary btn-dca-manage-assigned-dca">Assigned DCA</button>
+                    `,
+            batch_id: '2026100802',
+            date: '2026-10-08',
+            account_count: '10112',
+            total_amount: '1232300.3',
+        },
+        {
+            action: `<button class="btn btn-primary btn-dca-manage-download">Download</button>
+                        <button class="btn btn-primary btn-dca-manage-assigned-dca">Assigned DCA</button>
+                    `,
+            batch_id: '2026100801',
+            date: '2026-10-08',
+            account_count: '201',
+            total_amount: '23200.2',
+        },
+        {
+            action: `<button class="btn btn-primary btn-dca-manage-download">Download</button>
+                        <button class="btn btn-primary btn-dca-manage-assigned-dca">Assigned DCA</button>
+                    `,
+            batch_id: '2026100301',
+            date: '2026-10-03',
+            account_count: '333',
+            total_amount: '33320.5',
+        },
+        {
+            action: `<button class="btn btn-primary btn-dca-manage-download">Download</button>
+                        <button class="btn btn-primary btn-dca-manage-assigned-dca">Assigned DCA</button>
+                    `,
+            batch_id: '2026100201',
+            date: '2026-10-02',
+            account_count: '3211',
+            total_amount: '343100.9',
         },
     ],
 

@@ -202,7 +202,7 @@ function updateAccountData(account) {
             acc_status_date: account.acc_status_date,
             big: account.big,
             bill_cycle: account.bill_cycle,
-            billable: account.billable,
+            billable: account.billable == 0 ? "Billable" : "Unbillable",
             blacklist_status: account.blacklist_status,
             call_agent: account.call_agent,
             campaign: account.campaign,
@@ -213,7 +213,7 @@ function updateAccountData(account) {
             credit_limit: account.credit_limit,
             credit_score: account.credit_score,
             ctc: account.ctc,
-            cust_id: account.cust_id,
+            cust_id: account.cust_id ?? null,
             dca_code: account.dca_code,
             disposition: account.disposition,
             dunning_group: account.dunning_group,
@@ -238,7 +238,7 @@ function updateAccountData(account) {
             writeoff: account.writeoff,
             writeoff_date: account.writeoff_date,
             name: account.cust_name ?? "Unknown",
-            identity_id: account.id_number ?? "0",
+            identity_id: account.id_number ? account.id_number : "Not decrypted",
             
         }
     }));

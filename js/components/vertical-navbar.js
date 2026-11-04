@@ -68,7 +68,7 @@ export async function renderVerticalNavBar() {
         ` : '';
 
         html += allowedPages.includes("6003") ? `
-            <li id="menu-item-nod" class="menu-item pending">
+            <li id="menu-item-nod" class="menu-item">
                 <a href="nod">
                     <span class="icon icon-user bg-white"></span>NOD
                 </a>

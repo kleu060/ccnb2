@@ -29,7 +29,7 @@ export async function renderExtraEditCommissionModal() {
                             </div>
                             <div class="mb-1 field-group">
                                 <label>Remark</label>
-                                <textarea name="remark" id="extra_comission_remark">migrate from xD</textarea>
+                                <textarea name="remark" id="extra_commission_remark">migrate from xD</textarea>
                             </div>
 
                             <table id="edit-extra-commission-table">

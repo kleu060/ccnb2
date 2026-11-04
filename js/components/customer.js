@@ -12,13 +12,15 @@ let customerTable = null;
 let customerContactTable = null;
 
 let accountStatusMapping;
+let contactTypeMapping;
+let contactStatusMapping;
 
 // Define column configs for each type
 const columnsConfig = {
 
     customerCol: [
         {
-            title: "Account Code",
+            title: "Account Number",
             data: "acc_code",
             render: function(data, type, row, meta) {
                 if (type === 'display') {
@@ -28,7 +30,7 @@ const columnsConfig = {
             }
         },
 
-        { title: "Account ID", data: "acc_id" },
+        { title: "ACC_ID", data: "acc_id" },
         { title: "Subscriber ID", data: "subscriber_id" },
         { title: "Parent Acct ID", data: "parent_account_id" },
         { 
@@ -41,15 +43,49 @@ const columnsConfig = {
             } 
         },
         { title: "Billable Flag", data: "billable" },
-        { title: "Credit Limit", data: "credit_limit" },
-        { title: "Outstanding", data: "outstanding" },
+        { 
+            title: "Credit Limit", 
+            data: "credit_limit",
+            render: function(data, type, row, meta) {
+                if (type === 'display' && data != null) {
+                    return (parseFloat(data) / 100).toFixed(2);
+                }
+                return data;
+            }
+        },
+        { 
+            title: "Outstanding", 
+            data: "outstanding",
+            render: function(data, type, row, meta) {
+                if (type === 'display' && data != null) {
+                    return (parseFloat(data) / 100).toFixed(2);
+                }
+                return data;
+            }
+        }
     ],
 
 
     customerContactCol: [
-        { title: "Contact Type" , data: "contact_type"},
+        { 
+            title: "Contact Type", 
+            data: "contact_type",
+            render: function(data, type, row) {
+                const statusObj = Object.values(contactTypeMapping).find(s => s.ID === Number(data));
+                const statusDisplay = statusObj ? statusObj.DISPLAY : (data ?? "0");
+                return `<span>${statusDisplay}</span>`;
+            } 
+        },
         { title: "Contact Info" , data: "contact_info"},
-        { title: "Status" , data: "status"},
+        { 
+            title: "Status", 
+            data: "status",
+            render: function(data, type, row) {
+                const statusObj = Object.values(contactStatusMapping).find(s => s.ID === Number(data));
+                const statusDisplay = statusObj ? statusObj.DISPLAY : (data ?? "0");
+                return `<span>${statusDisplay}</span>`;
+            } 
+        },
         { title: "Updated By" , data: "updated_by"},
         { title: "Updaate Date" , data: "update_date"},
     ]
@@ -86,11 +122,11 @@ async function fetchCustomerContactData(customerNo) {
 }
 
 
-export async function loadCustomerContactTable(customerNo) {
+export async function loadCustomerContactTable(customerContactData) {
 
 
 
-    const customerContactData = await fetchCustomerContactData(customerNo);
+    // const customerContactData = await fetchCustomerContactData(customerNo);
 
     if (customerContactTable) {
         customerContactTable.destroy();
@@ -109,6 +145,15 @@ export async function loadCustomerContactTable(customerNo) {
     //     data = JSON.parse(customerData.response);
     // }
     let errorMsg = "No Data";
+
+    let type = "Contact";
+    let body = {
+        type
+    };
+    const url = `${API_BASE}/getMapping.php`;
+    const contactJson  = await fetchAPI(url, body);
+    contactTypeMapping  = contactJson.Type;
+    contactStatusMapping  = contactJson.Status;
 
     customerContactTable = new DataTable("#customer-contact-table", {
             data:  customerContactData,

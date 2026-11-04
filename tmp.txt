@@ -16,3 +16,10 @@ const display = obj ? obj.DISPLAY : (data ?? "1");
 let statusOptions = Object.values(dunningStatus).map(status => `
     <option value="${status.ID}">${status.DISPLAY}</option>
 `).join('');
+
+
+
+
+/* Get Permission, get permission constant from js/variables.js */
+const allowedPages = window.allowed_pages;
+const hasAccess = allowedPages.includes('5001');   

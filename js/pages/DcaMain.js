@@ -9,6 +9,8 @@ import { renderDcaProfileTab } from "./dcaTabs/dcaProfileTab.js";
 // import { renderAccounntInquiryTab } from "./dcaTabs/accountInquiryTab.js";
 import { renderWeightTab } from "./dcaTabs/weightTab.js";
 import { renderLoginUserManagementTab } from "./dcaTabs/loginUserManagementTab.js";
+import { renderDcaManageTable } from "./dcaTabs/components/functions.js";
+
 
 import { renderDcaProfileTable, renderLoginUserTable } from "./dcaTabs/components/functions.js";
 
@@ -36,13 +38,13 @@ export async function DcaMain() {
                 <div class="col">
                     <ul class="nav nav-tabs" id="dcaTab" role="tablist">
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link active" id="btn-dca-campaign" data-bs-toggle="tab" data-bs-target="#dca-campaign-tab" type="button" role="tab" aria-controls="dca-campaign-tab" aria-selected="true">DCA Campaign</button>
+                            <button class="nav-link active" id="btn-dca-campaign" data-bs-toggle="tab" data-bs-target="#dca-campaign-tab" type="button" role="tab" aria-controls="dca-campaign-tab" aria-selected="true">DCA Campaign List</button>
                         </li>
                         <li class="nav-item" role="presentation">
                             <button class="nav-link" id="btn-dca-manage-tab" data-bs-toggle="tab" data-bs-target="#dca-manage-tab" type="button" role="tab" aria-controls="dca-manage-tab" aria-selected="false">Manage</button>
                         </li>
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="btn-campaign-setup" data-bs-toggle="tab" data-bs-target="#campaign-setup-tab" type="button" role="tab" aria-controls="campaign-setup-tab" aria-selected="true">Campaign Setup</button>
+                            <button class="nav-link" id="btn-campaign-setup" data-bs-toggle="tab" data-bs-target="#campaign-setup-tab" type="button" role="tab" aria-controls="campaign-setup-tab" aria-selected="true">DCA Campaign Setup</button>
                         </li>
                         <li class="nav-item" role="presentation">
                             <button class="nav-link" id="btn-dca-profile-tab" data-bs-toggle="tab" data-bs-target="#dca-profile-tab" type="button" role="tab" aria-controls="dca-profile-tab" aria-selected="false">DCA Profile</button>
@@ -80,8 +82,10 @@ export async function DcaMain() {
                     event.preventDefault();
     
                     if ( triggerEl.id == "btn-dca-manage-tab" ) {
-                        document.getElementById('dca-manage-main-container').classList.remove("d-none");
-                        document.getElementById('dispatch-campaign-container').classList.add("d-none");
+                        // document.getElementById('dca-manage-main-container').classList.remove("d-none");
+                        // document.getElementById('dispatch-campaign-container').classList.remove("d-none");
+
+                        await renderDcaManageTable();
                     }
                     else if ( triggerEl.id == "btn-weight-tab" ) {
                         document.getElementById('weight-container').classList.remove("d-none");

@@ -46,17 +46,17 @@ export const mockNodProfileData = {
     mockdispatchScheduleData: [
         {
             solicitor_code: "AFNC",
-            allocatioin_percentage: "<input type='text' value='33'></input>",
+            allocatioin_percentage: "<input type='text' value='33' class='nod-dispatch-allocation'></input>",
             estimate_number: "303",
         },
         {
             solicitor_code: "ADRO",
-            allocatioin_percentage: "<input type='text' value='33'></input>",
+            allocatioin_percentage: "<input type='text' value='33' class='nod-dispatch-allocation'></input>",
             estimate_number: "303",
         },
         {
             solicitor_code: "WONG",
-            allocatioin_percentage: "<input type='text' value='33'></input>",
+            allocatioin_percentage: "<input type='text' value='33' class='nod-dispatch-allocation'></input>",
             estimate_number: "302",
         },
     ],

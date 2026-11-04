@@ -23,35 +23,33 @@ export async function renderDunningGroupTable(isEdit = false) {
        
     `;
 
-    setTimeout(async function(){
-        console.log("loadDunningGroupTable - " + tableName + " " + isEdit );
-        await loadDunningGroupTable(isEdit);
-
-
-        const tableContainer = document.getElementById(tableName);
+    // setTimeout(async function(){
+        // console.log("loadDunningGroupTable - " + tableName + " " + isEdit );
+        // await loadDunningGroupTable(isEdit);
+        // const tableContainer = document.getElementById(tableName);
         // const setupTableContainer = document.getElementById('dunning-group-setup-table');
 
 
-        function getCriteria() {
-            const html = `
-                    <tr class="">
-                        <td>acct_status</td>
-                        <td>=</td>
-                        <td>2</td>
-                    </tr>
-                    <tr class="">
-                        <td>ctc</td>
-                        <td>include</td>
-                        <td>10</td>
-                    </tr>
-                    <tr class="">
-                        <td>device plan</td>
-                        <td>=</td>
-                        <td>1</td>
-                    </tr>
-            `;
-            return html;
-        }
+        // function getCriteria() {
+        //     const html = `
+        //             <tr class="">
+        //                 <td>acct_status</td>
+        //                 <td>=</td>
+        //                 <td>2</td>
+        //             </tr>
+        //             <tr class="">
+        //                 <td>ctc</td>
+        //                 <td>include</td>
+        //                 <td>10</td>
+        //             </tr>
+        //             <tr class="">
+        //                 <td>device plan</td>
+        //                 <td>=</td>
+        //                 <td>1</td>
+        //             </tr>
+        //     `;
+        //     return html;
+        // }
 
         // if (tableContainer) {
         //     tableContainer.addEventListener('click', async (e) => {
@@ -71,7 +69,7 @@ export async function renderDunningGroupTable(isEdit = false) {
         //     });
         // }
 
-    }, 2000);
+    // }, 2000);
 
     return html;
 }

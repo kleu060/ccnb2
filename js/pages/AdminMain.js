@@ -3,6 +3,8 @@ import { renderUserManagementTab } from "./adminTabs/userManagementTab.js";
 import { renderAccessSettingTab } from "./adminTabs/accessSettingTab.js";
 import { renderCreditScoreSettingTab } from "./adminTabs/creditScoreSettingTab.js";
 import * as bootstrap from 'bootstrap';
+import { loadUserTable, getGroups  } from "./adminTabs/functions/functions.js";
+
 
 
 
@@ -43,19 +45,27 @@ export async function AdminMain() {
         </section>
     `;
     setTimeout(function () {
+
+
         var triggerTabList = [].slice.call(document.querySelectorAll('#adminTab button'))
         triggerTabList.forEach(function (triggerEl) {
             var tabTrigger = new bootstrap.Tab(triggerEl)
 
-            triggerEl.addEventListener('click', function (event) {
+            triggerEl.addEventListener('click', async function (event) {
                 event.preventDefault();
                 console.log("tab click");
 
-                const userManagementSection = document.getElementById('user-management-section');
-                const userManagementEditFormSection = document.getElementById('user-management-edit-form');
+                if ( triggerEl.id == "btn-user-level-tab" ) {
 
-                userManagementSection.classList.remove("d-none");
-                userManagementEditFormSection.classList.add("d-none");
+                    const groupList = await getGroups();
+                    await loadUserTable(groupList);
+
+                    const userManagementSection = document.getElementById('user-management-section');
+                    const userManagementEditFormSection = document.getElementById('user-management-edit-form');
+
+                    userManagementSection.classList.remove("d-none");
+                    userManagementEditFormSection.classList.add("d-none");
+                }
 
                 tabTrigger.show();
             })

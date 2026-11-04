@@ -19,9 +19,9 @@ export async function renderCampaignTable(isEdit = false) {
             </div>
         `;
     
-        setTimeout(function(){
-            loadCampaignListTable(isEdit);
-        }, 2000);
+        // setTimeout(function(){
+        //     // loadCampaignListTable(isEdit);
+        // }, 2000);
     
         return html;
 }

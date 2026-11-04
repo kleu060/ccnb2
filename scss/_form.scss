@@ -6,6 +6,10 @@ form {
     
 }
 
+.field-group-block {
+    color: $bright-blue;
+}
+
 .field-group {
     display: flex;
     justify-content: start;
@@ -16,12 +20,9 @@ form {
         width: 50%;       
     }
 
-    
     input[type=text], select {
         margin-bottom: 0px;
     }
-
-
 }
 
 .form-control {

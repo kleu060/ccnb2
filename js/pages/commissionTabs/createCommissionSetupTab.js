@@ -65,7 +65,7 @@ export async function renderCommissionSetupTab(activeTab) {
 
                 document.getElementById('commission_id').innerHTML = btnView.dataset.dcaProfileId;
                 document.getElementById('commission_version_name').value = btnView.dataset.dcaVersionName;
-                document.getElementById('comission_remark').value = btnView.dataset.dcaRemark;
+                document.getElementById('commission_remark').value = btnView.dataset.dcaRemark;
 
                 document.getElementById('edit-commission-modal').querySelectorAll('input, textarea').forEach(el => el.setAttribute('disabled', 'disabled'));
                 document.getElementById('save-commission-btn').style.display = 'none';

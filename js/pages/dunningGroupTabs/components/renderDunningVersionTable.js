@@ -36,13 +36,26 @@ export async function renderDunningVersionTable(isEdit = false) {
                                     <span id="criteria-modal-dunning-group-status">not used</span>
                                 </div>
                             </div>
-                            <table id="criteria-version-table" class="w-100 table">
+                            <h2>Entry Criterias</h2>
+                            <table id="entry-criteria-version-table" class="w-100 table">
                                 <thead>
                                     <th>Criteria</th>
                                     <th>Operator</th>
                                     <th>Values</th>
                                 </thead>
-                                <tbody id="criteria-version-table-body">
+                                <tbody id="entry-criteria-version-table-body">
+                                </body>
+
+                            </table>
+
+                            <h2>Exit Criterias</h2>
+                            <table id="exit-criteria-version-table" class="w-100 table">
+                                <thead>
+                                    <th>Criteria</th>
+                                    <th>Operator</th>
+                                    <th>Values</th>
+                                </thead>
+                                <tbody id="exit-criteria-version-table-body">
                                 </body>
 
                             </table>

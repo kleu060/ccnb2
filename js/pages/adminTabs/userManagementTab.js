@@ -29,7 +29,6 @@ export async function renderUserManagementTab() {
 
         setTimeout( async function(){
             const groupList = await getGroups();
-
             await loadUserTable(groupList);
 
             const btnCreateUser = document.getElementById('btn-create-user');
@@ -87,6 +86,7 @@ export async function renderUserManagementTab() {
 
             btnCreateUser.addEventListener('click', (e) => {
                 userFormAction.value="create";
+                document.getElementById('lock-user-message').innerHTML = "";
                 
                 editFormErrorMessage.innerHTML = "";
                 userIdInput.value = "";
@@ -110,6 +110,7 @@ export async function renderUserManagementTab() {
                 
                     const btn = e.target.closest('.btn-edit-user');
                     if (btn) {
+                        document.getElementById('lock-user-message').innerHTML = "";
                         const userId = btn.getAttribute('data-user-id');
 
                         editFormErrorMessage.innerHTML = "";

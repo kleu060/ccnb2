@@ -1,8 +1,10 @@
 // Page 501, Dunning Group > Dunning Group/Campaign
 import * as bootstrap from 'bootstrap'; // Add this at the top
-import { loadDunningGroupTable } from "./functions/functions.js";
+import { loadDunningGroupTable, loadCampaignListTable } from "./functions/functions.js";
 import { renderDunningGroupTable } from "./components/renderDunningGroupTable.js" 
 import { renderCampaignTable } from "./components/renderCampaignTable.js" 
+
+
 
 export async function renderDunningGroupTab(activeTab) {
 
@@ -21,7 +23,10 @@ export async function renderDunningGroupTab(activeTab) {
         </div>
     `;
     
-
+    setTimeout(async function(){
+        await loadDunningGroupTable(false);
+        await loadCampaignListTable(false);
+    }, 3000);
 
     return html
 }

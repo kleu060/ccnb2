@@ -6,7 +6,7 @@ export async function renderDcaManageTab() {
     const html = `
         <div class="tab-pane fade" id="dca-manage-tab" role="tabpanel" aria-labelledby="dca-manage-tab">
             <h1>Manage</h1>
-            <div class="card" id="dca-manage-main-container">
+            <div class="card mb-2" id="dca-manage-main-container">
                 <div class="card-body">
                     <table id="dca-manage-table">
                         <thead>
@@ -17,9 +17,9 @@ export async function renderDcaManageTab() {
                 </div>
             </div>
 
-            <div class="card d-none bg-light-grey-2" id="dispatch-campaign-container">
+            <div class="card bg-light-grey-2" id="dispatch-campaign-container">
                 <div class="card-body">
-                    <h1>Dispatch Campaign</h1>
+                    <h1>Manual Dispatch</h1>
                     <form id="dispatch-campaign-form">
                         <div class="row mb-1">
                             <div class="col-3">

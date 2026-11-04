@@ -2,7 +2,7 @@ import DataTable from "datatables.net-bs5";
 import "datatables.net-bs5/css/dataTables.bootstrap5.css";
 import { API_BASE } from '../../../config.js';
 import { fetchAPI } from '../../../api/fetch-api.js';
-import { calcuatePercenInputListener, recalculateEstimateCounts } from '../../../api/calculate-percentage.js';
+import { calcuatePercentInputListener, recalculateEstimateCounts } from '../../../api/calculate-percentage.js';
 
 import { mockData } from "./mockData.js";
 import {renderTable} from '../../../api/render-table.js'
@@ -20,13 +20,10 @@ const columnsConfig = {
     ],
     dcaManage: [
         { title: "Action", data: "action" },
-        { title: "Campaign ID", data: "id" },
-        { title: "Campaign Name", data: "campaign_name" },
-        { title: "Dunning Group", data: "dunning_group_name" },
-        { title: "Overdue Days", data: "overdue_days" },
-        { title: "Validity", data: "validity" },
-        { title: "Status", data: "status" },
-
+        { title: "Batch ID", data: "batch_id" },
+        { title: "Date", data: "date" },
+        { title: "Account Count", data: "account_count" },
+        { title: "Total Amount", data: "total_amount" },
     ],
     dcaDispatch: [
         { title: "DCA Code", data: "dca_code" },
@@ -213,66 +210,70 @@ export async function renderCampaignSetupTable() {
 
 
 
-// export async function getDcaManageData() {
-//     // await new Promise(resolve => setTimeout(resolve, 200)); // simulate API
-//     // return mockData["dcaManageData"] || [];
+export async function getDcaManageData() {
+    await new Promise(resolve => setTimeout(resolve, 200)); // simulate API
+    return mockData["dcaManageData"] || [];
 
-//     const url = `${API_BASE}/dunningGroup.php?endpoint=list_internal_campaign`;
-//     const responseJson = await fetchAPI(url);
-//     if ( responseJson.success == true ) {
-//         return JSON.parse(responseJson.response);
-//     }
-//     else {
-//         console.error("Failed to fetch campaign data");
-//     }
+    // const url = `${API_BASE}/dunningGroup.php?endpoint=list_internal_campaign`;
+    // const responseJson = await fetchAPI(url);
+    // if ( responseJson.success == true ) {
+    //     return JSON.parse(responseJson.response);
+    // }
+    // else {
+    //     console.error("Failed to fetch campaign data");
+    // }
 
-// }
+}
+
+export async function getDcaCampaignManageData() {
+    
+}
 
 let dcaManageTable;
 export async function renderDcaManageTable() {
-    let data = [];
-    const campaigns = await getDcaCampaignData();
+    // let data = [];
+    const data = await getDcaManageData();
     
-    const type = "Dunning";
-    const body = {type};
-    const url = `${API_BASE}/getMapping.php`;
-    const dunningConstantJson  = await fetchAPI(url, body);
-    const campaignStatus = dunningConstantJson.Campaign.Status;
+    // const type = "Dunning";
+    // const body = {type};
+    // const url = `${API_BASE}/getMapping.php`;
+    // const dunningConstantJson  = await fetchAPI(url, body);
+    // const campaignStatus = dunningConstantJson.Campaign.Status;
 
-    campaigns.forEach(function(campaign) {
-        const statusObj = Object.values(campaignStatus).find(s => s.ID === Number(campaign.status));
-        const statusDisplay = statusObj ? statusObj.DISPLAY : (campaign.status ?? "0");
+    // campaigns.forEach(function(campaign) {
+    //     const statusObj = Object.values(campaignStatus).find(s => s.ID === Number(campaign.status));
+    //     const statusDisplay = statusObj ? statusObj.DISPLAY : (campaign.status ?? "0");
         
 
-        let tmp = {  
-            action: `<button class="btn btn-primary btn-dca-dispatch" data-campaign-id="${campaign.id}">Dispatch</button>`,
-            id: campaign.id,
-            campaign_name: campaign.campaign_name,
-            dunning_group_name: campaign.dunning_group_name,
-            overdue_days: campaign.overdue_days,
-            validity: campaign.validity,
-            status: statusDisplay,
-        }
-        data.push(tmp);
-    });
+    //     let tmp = {  
+    //         action: `<button class="btn btn-primary btn-dca-dispatch" data-campaign-id="${campaign.id}">Dispatch</button>`,
+    //         id: campaign.id,
+    //         campaign_name: campaign.campaign_name,
+    //         dunning_group_name: campaign.dunning_group_name,
+    //         overdue_days: campaign.overdue_days,
+    //         validity: campaign.validity,
+    //         status: statusDisplay,
+    //         }
+    //         data.push(tmp);
+    //     });
     
-    renderTable("dca-manage-table", columnsConfig["dcaManage"] , data)    
+    // renderTable("dca-manage-table", columnsConfig["dcaManage"] , data)    
 
-    // if (dcaManageTable) {
-    //     dcaManageTable.destroy();
-    //     document.querySelector("#dca-manage-table tbody").innerHTML = "";
-    //     document.querySelector("#dca-manage-table thead").innerHTML = "";
-    // }
+    if (dcaManageTable) {
+        dcaManageTable.destroy();
+        document.querySelector("#dca-manage-table tbody").innerHTML = "";
+        document.querySelector("#dca-manage-table thead").innerHTML = "";
+    }
     
-    // // Create new DataTable
-    // dcaManageTable = new DataTable("#dca-manage-table", {
-    //     data: data,
-    //     columns: columnsConfig["dcaManage"],
-    //     searching: false,
-    //     language: {
-    //         emptyTable: "No Data"
-    //     }
-    // });
+    // Create new DataTable
+    dcaManageTable = new DataTable("#dca-manage-table", {
+        data: data,
+        columns: columnsConfig["dcaManage"],
+        searching: false,
+        language: {
+            emptyTable: "No Data"
+        }
+    });
 }
 
 
@@ -292,7 +293,7 @@ export async function renderDcaDispatchTable() {
     }
 
     // Bind the global delegated listener ONCE to the stable parent wrapper
-    calcuatePercenInputListener("#dca-dispatch-table", 'dca-dispatch-weight', 3, 4);
+    calcuatePercentInputListener("#dca-dispatch-table", 'dca-dispatch-weight', 3, 4);
     
     // Create new DataTable
     dcaDispatchTable = new DataTable("#dca-dispatch-table", {
@@ -485,7 +486,7 @@ export async function renderWeightGroupTable(group) {
 
     
     // Bind the global delegated listener ONCE to the stable parent wrapper
-    calcuatePercenInputListener("#weight-group-table", 'input-weight', 3, 4);
+    calcuatePercentInputListener("#weight-group-table", 'input-weight', 3, 4);
     
     const weightGroupTable = renderTable("weight-group-table", columnsConfig["weightGroup"] , data)    
 

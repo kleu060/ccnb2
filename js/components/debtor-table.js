@@ -58,21 +58,49 @@ const columnsConfig = {
         { title: "Invoice Number", data: "invoice_number" },
         { title: "Invoice Date", data: "invoice_date" },
         { title: "Invoice Due Date", data: "invoice_close_date" },
-        { title: "Amount", data: "amount" },
-        { title: "Outstanding Amount", data: "outstanding_amount" },
+        { 
+            title: "Amount", 
+            data: "amount" ,
+            render: function(data, type, row, meta) {
+                if (type === 'display' && data != null) {
+                    return (parseFloat(data) / 100).toFixed(2);
+                }
+                return data;
+            }
+        },
+        { 
+            title: "Outstanding Amount", 
+            data: "outstanding_amount",
+            render: function(data, type, row, meta) {
+                if (type === 'display' && data != null) {
+                    return (parseFloat(data) / 100).toFixed(2);
+                }
+                return data;
+            }
+            
+        },
         { title: "Status", data: "status" }, // Open / Close
     ],
     payment: [
         { title: "Payment Id", data: "payment_id" },
         { title: "Payment Date", data: "payment_date" },
-        { title: "Amount", data: "amount" },
+        { 
+            title: "Amount", 
+            data: "amount" ,
+            render: function(data, type, row, meta) {
+                if (type === 'display' && data != null) {
+                    return (parseFloat(data) / 100).toFixed(2);
+                }
+                return data;
+            }
+        },
         { title: "Payment Method", data: "payment_method" },
         { title: "Status", data: "status" }, // Payment, Pay Reversal, Adjustment, Adjust Reversal
         { title: "Reversal Date", data: "reversal_date" },
         { title: "Reversal Reason", data: "reversal_reason" },
     ],
     adjustment: [
-        { title: "Adjustment Id", data: "adjustment_id" },
+        { title: "Adjustment Id", data: "adjustment_id", },
         { title: "Adjust Date", data: "adjustment_date" },
         { title: "Amount", data: "amount" },
         { title: "Status", data: "status" }, // Payment, Pay Reversal, Adjustment, Adjust Reversal
@@ -80,13 +108,62 @@ const columnsConfig = {
     ],
     aging: [
         { title: "Current" , data: "current" },
-        { title: "Aging 30" , data: "aging30" },
-        { title: "Aging" , data: "aging60" },
-        { title: "Aging 90" , data: "aging90" },
-        { title: "Aging 120" , data: "aging120" },
-        { title: "Aging 150" , data: "aging150" },
-        { title: "Aging 180" , data: "aging180" },
-        { title: "Over 180" , data: "ov180" },
+        { title: "Aging 30" , data: "aging30",
+            render: function(data, type, row, meta) {
+                if (type === 'display' && data != null) {
+                    return (parseFloat(data) / 100).toFixed(2);
+                }
+                return data;
+            }
+         },
+        { title: "Aging" , data: "aging60",
+            render: function(data, type, row, meta) {
+                if (type === 'display' && data != null) {
+                    return (parseFloat(data) / 100).toFixed(2);
+                }
+                return data;
+            }
+         },
+        { title: "Aging 90" , data: "aging90",
+            render: function(data, type, row, meta) {
+                if (type === 'display' && data != null) {
+                    return (parseFloat(data) / 100).toFixed(2);
+                }
+                return data;
+            }
+         },
+        { title: "Aging 120" , data: "aging120",
+            render: function(data, type, row, meta) {
+                if (type === 'display' && data != null) {
+                    return (parseFloat(data) / 100).toFixed(2);
+                }
+                return data;
+            }
+         },
+        { title: "Aging 150" , data: "aging150",
+            render: function(data, type, row, meta) {
+                if (type === 'display' && data != null) {
+                    return (parseFloat(data) / 100).toFixed(2);
+                }
+                return data;
+            }
+         },
+        { title: "Aging 180" , data: "aging180",
+            render: function(data, type, row, meta) {
+                if (type === 'display' && data != null) {
+                    return (parseFloat(data) / 100).toFixed(2);
+                }
+                return data;
+            }
+         },
+        { title: "Over 180" , data: "ov180",
+            render: function(data, type, row, meta) {
+                if (type === 'display' && data != null) {
+                    return (parseFloat(data) / 100).toFixed(2);
+                }
+                return data;
+            }
+         },
     ],
     blhistory: [
         { title: "ID Number", data: "id_number" },

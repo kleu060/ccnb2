@@ -1,7 +1,7 @@
 import DataTable from "datatables.net-bs5";
 
 
-export function calcuatePercenInputListener(tableElementSelector, inputClassName, inputColumn, percentColumn) {
+export function calcuatePercentInputListener(tableElementSelector, inputClassName, inputColumn, percentColumn) {
     const tableEl = document.querySelector(tableElementSelector);
     if (!tableEl || tableEl.dataset.listenerAttached === "true") return;
 

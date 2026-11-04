@@ -5,7 +5,7 @@ import { API_BASE } from '../../../config.js';
 import { fetchAPI } from '../../../../js/api/fetch-api.js';
 import {renderTable} from '../../../api/render-table.js'
 
-let  commissionVersionStatuses;
+let commissionVersionStatuses;
 let dunningCallGroupMapping;
 let commissionInternalBucketMapping;
 let commissionInternalBracketMapping;
@@ -31,7 +31,7 @@ const columnsConfig = {
             }
         },
         { 
-            title: "collection$", 
+            title: "Collection Tier", 
             data: "bracket",
             render: function(data, type, row, meta) {
                 const obj = Object.values(commissionInternalBracketMapping).find(s => s.ID === Number(data));
@@ -65,7 +65,7 @@ const columnsConfig = {
         
         { title: "Plan", data: "plan" },
         { title: "Aging", data: "aging" },
-        { title: "collection$", data: "collection" },
+        { title: "Collection Tier", data: "collection" },
         { title: "Normal Commission (%)", data: "normal_commission" },
         { title: "New-Hire Commission(%)", data: "new_hire_commission" },
         { title: "Bonus(RM) on reaching level", data: "bonus_on_reaching_level" }
@@ -144,10 +144,18 @@ const columnsConfig = {
 
     ],
     extra: [
-        { title: "Action", data: "action" },
+        { title: "Action", data: "id" },
         { title: "ID", data: "id" },
-        { title: "Version Name", data: "version_name" },
-        { title: "Status", data: "status" },
+        { title: "Version Name", data: "name" },
+        { 
+            title: "Status", 
+            data: "status",
+            render: function(data, type, row, meta) {
+                const obj = Object.values(commissionVersionStatuses).find(s => s.ID === Number(data));
+                const display = obj ? obj.DISPLAY : (data ?? "1");
+                return `<span data-bracket-id="${data}">${display}</span>`;
+            } 
+        },
         { title: "Remark", data: "remark" },
 
     ],
@@ -394,28 +402,49 @@ export async function loadCommissionSetupTable() {
 
 
 async function getComissionExtraData() {
-    await new Promise(resolve => setTimeout(resolve, 200)); // simulate API
-    return commissionMockData["extra"] || [];
+    // await new Promise(resolve => setTimeout(resolve, 200)); // simulate API
+    // return commissionMockData["extra"] || [];
+
+    const url = `${API_BASE}/commissionManage.php?endpoint=list_extra_commission_version`;
+
+    const responseJson = await fetchAPI(url);
+    // console.log(responseJson);
+    if ( responseJson.success == true ) {
+        const json = JSON.parse(responseJson.response);
+        return json.extra_comm_version ;
+    }
+    else {
+        console.error("Failed to fetch commission table data");
+    }
 }
 
 let extraTable = null;
 export async function loadCommissionExtraTable() {
     const data = await getComissionExtraData();
 
-    if (extraTable) {
-        extraTable.destroy();
-        document.querySelector("#commission-extra-table tbody").innerHTML = "";
-        // document.querySelector("#user-management-table-header").innerHTML = "";
-    }
+    const type = "Commission";
+    const body = {
+        type
+    };
+    const url2 = `${API_BASE}/getMapping.php`;
+    const commissionJson  = await fetchAPI(url2, body);
+    commissionVersionStatuses  = commissionJson.Version.Status;
+    extraTable = renderTable("commission-extra-table", columnsConfig["extra"] , data);
 
-    manageTable = new DataTable("#commission-extra-table", {
-        data: data,
-        columns: columnsConfig["extra"],
-        searching: false,
-        stateSave: true,
-        order: [] // FIXED: Disables the initial default sort
+    // if (extraTable) {
+    //     extraTable.destroy();
+    //     document.querySelector("#commission-extra-table tbody").innerHTML = "";
+    //     // document.querySelector("#user-management-table-header").innerHTML = "";
+    // }
 
-    });
+    // manageTable = new DataTable("#commission-extra-table", {
+    //     data: data,
+    //     columns: columnsConfig["extra"],
+    //     searching: false,
+    //     stateSave: true,
+    //     order: [] // FIXED: Disables the initial default sort
+
+    // });
 }
 
 

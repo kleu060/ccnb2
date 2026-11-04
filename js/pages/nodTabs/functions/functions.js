@@ -7,21 +7,34 @@ import { API_BASE } from '../../../config.js';
 import { fetchAPI } from '../../../../js/api/fetch-api.js';
 
 import {renderTable} from '../../../api/render-table.js'
+import { calcuateDispatchInputListener, recalculateDispatchCounts } from '../../../api/dispatch-calculate-percentage.js';
 
 let nodFileStatusMapping;
+let nodStatusMapping;
+
 const columnsConfig = {
     data: [
         {
             title: "Action",
             data: "action",
-            defaultContent: '<button class="btn btn-primary btn-edit-distribution-profile">Edit</button>'
+            render: function(data, type, row) { 
+                return `<button class="btn btn-primary btn-edit-nod-profile" data-solicitor-id="${row.solicitor_id}">Edit</button>`;
+            }
         },
         { title: "Customer Name", data: "solicitor_code" },
-        { title: "ID Type", data: "solicitor_name" },
-        { title: "ID Number", data: "contact_name" },  // formal or test
-        { title: "Account Code", data: "contact_phone" }, 
-        { title: "Acct Blacklist", data: "status" },
-        { title: "Status Date", data: "bg_expiry" },        
+        { title: "Solicitor Name", data: "solicitor_name" },
+        { title: "Contact Name", data: "contact_name" },  // formal or test
+        { title: "Contact Phone", data: "contact_phone1" }, 
+        { 
+            title: "Status", 
+            data: "status", 
+            render: function (data, type, row) {
+                const object = Object.values(nodStatusMapping).find(s => s.ID === Number(data));
+                const statusDisplay = object ? object.DISPLAY : (data ?? "1");
+                return `<span>${statusDisplay}</span>`;
+            }
+        },
+        { title: "BG Expire", data: "bank_guarantee_end_date" },        
     ],
     dispatchData: [
         {
@@ -29,7 +42,7 @@ const columnsConfig = {
             data: "action",
             render: function(data, type, row) {
                 if (row.status == 1) {
-                    return `<button class="btn btn-primary btn-dispatch-schedule-action" data-id="${row.schedule_id}">Dispatch</button>`;
+                    return `<button class="btn btn-primary btn-dispatch-schedule-action" data-id="${row.schedule_id}" data-total-acc="${row.total_acc}">Dispatch</button>`;
                     
                 } 
                 else {
@@ -69,36 +82,74 @@ const columnsConfig = {
         { title: "Assign Date", data: "assign_date" },
     ],
     displatchSchedule: [
-        { title: "Solicitor Code", data: "solicitor_code" },
-        { title: "Allocation %", data: "allocatioin_percentage" },
-        { title: "Estimate Number", data: "estimate_number" },
+        { 
+            title: "Solicitor Code", 
+            data: "solicitor_code",
+            render: function(data, type, row) {
+                return `<span class="d-none solicitor-id">${row.solicitor_id}</span><span>${data}</span>`
+            }
+        },
+        { 
+            title: "Allocation %", 
+            data: "allocatioin_percentage",
+            defaultContent: `<input type='text' value='0' class='nod-dispatch-allocation'></input>`
+        },
+        { 
+            title: "Estimate Number", 
+            data: "estimate_number", 
+            defaultContent: ``
+        },
     ]
 };
 
 async function loadNodProfileData() {
-    await new Promise(resolve => setTimeout(resolve, 200)); // simulate API
-    return mockNodProfileData["nodProfile"] || [];
+    // await new Promise(resolve => setTimeout(resolve, 200)); // simulate API
+    // return mockNodProfileData["nodProfile"] || [];
+
+
+
+    const url = `${API_BASE}/solicitorManage.php?endpoint=list_solicitor`;
+    const responseJson = await fetchAPI(url);
+    if ( responseJson.success == true ) {
+        const response = JSON.parse(responseJson.response);
+        return response;
+    }
+    else {
+        console.error("Failed to fetch Solicitor list");
+    }
+
+
 }
 
 let table = null;
-
 export async function loadNodProfileTable() {
     const data = await loadNodProfileData();
 
-    if (table) {
-        table.destroy();
-        document.querySelector("#nod-profile-table tbody").innerHTML = "";
-        document.querySelector("#nod-profile-table thead").innerHTML = "";
-    }
+    let type = "NOD";
+    let body = {
+        type
+    };
+    const url = `${API_BASE}/getMapping.php`;
+    const nodJson  = await fetchAPI(url, body);
+    nodStatusMapping  = nodJson.STATUS;
 
-    table = new DataTable("#nod-profile-table", {
-        data: data,
-        columns: columnsConfig["data"],
-        searching: false,
-        language: {
-            emptyTable: "No Data"
-        }
-    });
+
+    const nodDispatchTable = renderTable("nod-profile-table", columnsConfig["data"] , data);
+
+    // if (table) {
+    //     table.destroy();
+    //     document.querySelector("#nod-profile-table tbody").innerHTML = "";
+    //     document.querySelector("#nod-profile-table thead").innerHTML = "";
+    // }
+
+    // table = new DataTable("#nod-profile-table", {
+    //     data: data,
+    //     columns: columnsConfig["data"],
+    //     searching: false,
+    //     language: {
+    //         emptyTable: "No Data"
+    //     }
+    // });
 }
 
 async function loadDispatcheData() {
@@ -129,7 +180,12 @@ export async function loadDispatchTable() {
 
 
     const data = await loadDispatcheData();
-    renderTable("nod-dispatch-table", columnsConfig["dispatchData"] , data);
+
+    calcuateDispatchInputListener("#nod-dispatch-table", 'nod-dispatch-allocation', 1, 2);
+
+
+    const nodDispatchTable = renderTable("nod-dispatch-table", columnsConfig["dispatchData"] , data);
+    recalculateDispatchCounts(1, 2, 1, 1, nodDispatchTable);
     // if (dispatchTable) {
     //     dispatchTable.destroy();
     //     document.querySelector("#nod-dispatch-table tbody").innerHTML = "";
@@ -189,22 +245,38 @@ export async function loadViewScheduleTable(scheduleId) {
 
 
 async function loadDisplatchScheduleData() {
-    await new Promise(resolve => setTimeout(resolve, 200)); // simulate API
-    return mockNodProfileData["mockdispatchScheduleData"] || [];
+    // await new Promise(resolve => setTimeout(resolve, 200)); // simulate API
+    // return mockNodProfileData["mockdispatchScheduleData"] || [];
+
+    const url = `${API_BASE}/solicitorManage.php?endpoint=list_solicitor`;
+    const responseJson = await fetchAPI(url);
+    if ( responseJson.success == true ) {
+        const response = JSON.parse(responseJson.response);
+        return response;
+    }
+    else {
+        console.error("Failed to fetch Solicitor List");
+    }
 }
 
-let dispatchScheduleTable;
+let nodDispatchScheduleTable;
 export async function loadDispatchScheduleTable() {
     const data = await loadDisplatchScheduleData();
 
-    if (dispatchScheduleTable) {
-        dispatchScheduleTable.destroy();
+    calcuateDispatchInputListener("#nod-dispatch-schedule-table", 'nod-dispatch-allocation', 1, 2);
+
+    // const nodDispatchScheduleTable = renderTable("nod-dispatch-schedule-table", columnsConfig["displatchSchedule"] , data);
+    
+    if (nodDispatchScheduleTable) {
+        nodDispatchScheduleTable.destroy();
         document.querySelector("#nod-dispatch-schedule-table tbody").innerHTML = "";
         document.querySelector("#nod-dispatch-schedule-table thead").innerHTML = "";
     }
 
-    viewScheduleTable = new DataTable("#nod-dispatch-schedule-table", {
-        data: data,
+    const filteredData = data.filter(row => row.status == 1);
+
+    nodDispatchScheduleTable = new DataTable("#nod-dispatch-schedule-table", {
+        data: filteredData,
         columns: columnsConfig["displatchSchedule"],
         searching: false,
        
@@ -212,5 +284,9 @@ export async function loadDispatchScheduleTable() {
             emptyTable: "No Data"
         }
     });
+    
+    recalculateDispatchCounts(1, 2, 1, 1, nodDispatchScheduleTable);
+
+    
 }
 

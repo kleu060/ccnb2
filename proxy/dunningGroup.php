@@ -167,7 +167,8 @@ switch ($endpoint) {
         $version = $input['version'] ?? '';
         $status = $input['status'] ?? '';
         $remark = $input['remark'] ?? '';
-        $criterias = $input['criteria'] ?? [];
+        $entrycriterias = $input['entryLogics'] ?? [];
+        $exitLcriterias = $input['exitLogics'] ?? [];
         
         $data = [
             "action" => "add",
@@ -176,40 +177,56 @@ switch ($endpoint) {
             "status" => $status,
             "remark" => $remark,
         ];
-        $editDunningVersionResult = $client->get("/dunningcampaign/dunning_version_manage.php", $token, $data, false);
+        $editDunningVersionResult = $client->post("/dunningcampaign/dunning_version_manage.php", $token, $data, false);
 
 
         // only update dunning logic in status == 1 (Not used)
         if ($status == 1) {
             $editDunningVersionResultArray = json_decode($editDunningVersionResult, true);
 
-
             $editDunningVersionResponsArray = json_decode($editDunningVersionResultArray["response"], true);
-
             if (!$editDunningVersionResultArray["success"]) {
                 
                 if ($editDunningVersionResponsArray["error_code"] != 0 ) {
                     echo $editDunningVersionResult;
                     return;
                 }
-                
             }
 
             $versionId = $editDunningVersionResponsArray["version_id"];
-            $logics = [];
-
-            foreach ($criterias as $index => $item) {
+            $entryLogics = [];
+            foreach ($entrycriterias as $index => $item) {
                 if (isset($item['enable']) && $item['enable'] === 'on') {
             
                     // Convert comma-separated string value into an array of integers
                     $valuesArray = [];
-                    if (isset($item['value']) && "".$item['value'] !== '') {
-                        // Split by commas and force clean integer casting
-                        $valuesArray = explode(',', "".$item['value']); 
+
+                    $valuesArray[] = $item['value']['start'] ?? $item['value'];
+                    if ( !empty($item['value']['end'])  ) {
+                        $valuesArray[] = $item['value']['end'];
                     }
 
                     // Structure the object to match your endpoint's criteria fields
-                    $logics[] = [
+                    $entryLogics[] = [
+                        'criteria' => (int)$index,            // Maps the array index (e.g., 1, 2)
+                        'operator' => (int)$item['option'],   // Maps your form option key
+                        'values'   => $valuesArray            // Maps your cleaned array of ints
+                    ];
+                }
+            };
+
+            $exitLogics = [];
+            foreach ($exitLcriterias as $index => $item) {
+                if (isset($item['enable']) && $item['enable'] === 'on') {
+            
+
+                    $valuesArray[] = $item['value']['start'] ?? $item['value'];
+                    if ( !empty($item['value']['end'])  ) {
+                        $valuesArray[] = $item['value']['end'];
+                    }
+
+                    // Structure the object to match your endpoint's criteria fields
+                    $exitLogics[] = [
                         'criteria' => (int)$index,            // Maps the array index (e.g., 1, 2)
                         'operator' => (int)$item['option'],   // Maps your form option key
                         'values'   => $valuesArray            // Maps your cleaned array of ints
@@ -221,13 +238,16 @@ switch ($endpoint) {
             $data = [
                 "action" => "edit",
                 "version_id" => $versionId,
-                "logics" => json_encode($logics)
+                // "logics" => json_encode($logics)
+                "entry_logics" => json_encode($entryLogics),
+                "exit_logics" => json_encode($exitLogics)
             ];
-            $editDunningLogicResponse = $client->get("/dunningcampaign/dunning_logic_manage.php", $token, $data, false);
+
+            $editDunningLogicResponse = $client->post("/dunningcampaign/dunning_logic_manage.php", $token, $data, false);
             echo $editDunningLogicResponse;
         }
         else {
-            echo $editDunningVersionResponse;
+            echo $editDunningVersionResult;
         }
     break;
 
@@ -237,8 +257,11 @@ switch ($endpoint) {
         $version = $input['version'] ?? '';
         $status = $input['status'] ?? '';
         $remark = $input['remark'] ?? '';
-        $criterias = $input['criteria'] ?? [];
+        // $criterias = $input['criteria'] ?? [];
+        $entrycriterias = $input['entryLogics'] ?? [];
+        $exitLcriterias = $input['exitLogics'] ?? [];
 
+        
         $data = [
             "action" => "edit",
             "id" => $versionId,
@@ -248,7 +271,7 @@ switch ($endpoint) {
             // "criteria" => $criteria,
         ];
 
-        $editDunningVersionResult =  $client->get("/dunningcampaign/dunning_version_manage.php", $token, $data, false);
+        $editDunningVersionResult =  $client->post("/dunningcampaign/dunning_version_manage.php", $token, $data);
 
         // only update dunning logic in status == 1 (Not used)
         if ($status == 1) {
@@ -261,36 +284,58 @@ switch ($endpoint) {
                     return;
                 }
             }
-            $logics = [];
-            foreach ($criterias as $index => $item) {
-                if (isset($item['enable']) && $item['enable'] === 'on') {
+
+            $entryLogics = [];
+            foreach ($entrycriterias as $index => $item) {
+                if (isset($item['enable'])) {
             
                     // Convert comma-separated string value into an array of integers
                     $valuesArray = [];
-                    if (isset($item['value']) && "".$item['value'] !== '') {
-                        // Split by commas and force clean integer casting
-                        $valuesArray = explode(',', "".$item['value']); 
+
+                    $valuesArray[] = $item['value']['start'] ?? $item['value'];
+                    if ( !empty($item['value']['end'])  ) {
+                        $valuesArray[] = $item['value']['end'];
                     }
 
-                    
+
                     // Structure the object to match your endpoint's criteria fields
-                    $logics[] = [
+                    $entryLogics[] = [
                         'criteria' => (int)$index,            // Maps the array index (e.g., 1, 2)
                         'operator' => (int)$item['option'],   // Maps your form option key
                         'values'   => $valuesArray            // Maps your cleaned array of ints
                     ];
-
                 }
             };
 
+            $exitLogics = [];
+            foreach ($exitLcriterias as $index => $item) {
+                if (isset($item['enable']) && $item['enable'] === 'on') {
+            
+
+                    $valuesArray[] = $item['value']['start'] ?? $item['value'];
+                    if ( !empty($item['value']['end'])  ) {
+                        $valuesArray[] = $item['value']['end'];
+                    }
+
+                    // Structure the object to match your endpoint's criteria fields
+                    $exitLogics[] = [
+                        'criteria' => (int)$index,            // Maps the array index (e.g., 1, 2)
+                        'operator' => (int)$item['option'],   // Maps your form option key
+                        'values'   => $valuesArray            // Maps your cleaned array of ints
+                    ];
+                }
+            };
 
             // echo json_encode($logics); exit();
             $data = [
                 "action" => "edit",
                 "version_id" => $versionId,
-                "logics" => json_encode($logics)
+                // "logics" => json_encode($logics)
+                "entry_logics" => json_encode($entryLogics),
+                "exit_logics" => json_encode($exitLogics)
             ];
-            $editDunningLogicResponse = $client->get("/dunningcampaign/dunning_logic_manage.php", $token, $data, false);
+
+            $editDunningLogicResponse = $client->post("/dunningcampaign/dunning_logic_manage.php", $token, $data);
             echo $editDunningLogicResponse;
         }
         else {
@@ -312,14 +357,16 @@ switch ($endpoint) {
 
         $input = json_decode(file_get_contents('php://input'), true);
         $versionId = $input['version_id'] ?? '';
-        $logic = $input['logic'] ?? '';
+        $entryLogics = $input['entryLogics'] ?? [];
+        $exitLogics = $input['exitLogics'] ?? [];
         
         $data = [
             "action" => "edit",
             "version_id" => $versionId,
-            "logic" => $logic
+            "entry_logics" => $entryLogics,
+            "exit_logics" => $exitLogics
         ];
-        echo $client->get("/dunningcampaign/dunning_logic_manage.php", $token, $data, true);
+        echo $client->post("/dunningcampaign/dunning_logic_manage.php", $token, $data, true);
         
         break;
     case "list_agent":
@@ -512,6 +559,17 @@ switch ($endpoint) {
         
         echo $client->post("/dunningcampaign/dca_manage.php", $token, $data, false);
         break;
+
+    case "dispatch_nod";
+        $input = json_decode(file_get_contents('php://input'), true);
+        $data = [
+            "action" => "dispatch",       // init, getcontent
+            "schedule_id" => $input["schedule_id"],
+            "solicitor_list" => $input["solicitor_list"]
+        ];
+
+        echo $client->get("/dunningcampaign/nod_dispatch_manage.php", $token, $data, false);
+        break;
     
     case "list_nod_dispatch_schedule";
         $input = json_decode(file_get_contents('php://input'), true);
@@ -626,11 +684,11 @@ switch ($endpoint) {
 
         break;
 
-    case "view_nod_dispatch_schedule";
-        $data =  [
-            "action" => "view"
-        ];
-        break;
+    // case "view_nod_dispatch_schedule";
+    //     $data =  [
+    //         "action" => "view"
+    //     ];
+    //     break;
 
     default:
         http_response_code(404);
