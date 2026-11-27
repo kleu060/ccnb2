@@ -72,7 +72,7 @@ const html = `<div class="modal" id="edit-campaign-setting-modal">
                             </div>
                             <div class="mb-1 field-group">
                                 <label>Dunning Group</label>
-                                <select id="campaign_setup_dunning_group" name="dunning_group">
+                                <select id="campaign_setup_dunning_group" name="dunning_group" class="form-select-sm">
                                     ${dunningGroupOptions}
                                 </select>
                             </div>
@@ -82,7 +82,7 @@ const html = `<div class="modal" id="edit-campaign-setting-modal">
                             </div>
                             <div class="mb-1 field-group">
                                 <label>status</label>
-                                <select name="status" id="campaign_setup_status">
+                                <select name="status" id="campaign_setup_status" class="form-select-sm">
                                     ${campaignStatusOptions}
                                 </select>
                             </div>
@@ -92,7 +92,7 @@ const html = `<div class="modal" id="edit-campaign-setting-modal">
                             </div>
                             <div class="mb-1 field-group">
                                 <label>Call Group</label>
-                                <select name="callgroup" id="campaign_setup_callgroup">
+                                <select name="callgroup" id="campaign_setup_callgroup" class="form-select-sm">
                                     ${callGroupOptions}
                                 </select>
                             </div>

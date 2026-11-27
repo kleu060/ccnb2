@@ -44,6 +44,16 @@ abstract readonly class CONST_MAPPING {
 			]
 		]
 	];
+	public const CALLLIST = [
+		'Status' => [
+			'UNEXPORTED' => [
+				'ID' => 1
+			],
+			'EXPORTED' => [
+				'ID' => 2
+			]
+		]
+	];
 	public const JOB = [
 		'TYPE' => [
 			'EMAIL' => [
@@ -66,11 +76,18 @@ abstract readonly class CONST_MAPPING {
 		]
 	];
 	public const DCA = [
-		'BATCH' => [
+		'SCHEDULE' => [
 			'STATUS' => [
 				'PROCESSING' => [
 					'ID' => 1
 				],
+				'READY' => [
+					'ID' => 2
+				]
+			]
+		],
+		'BATCH' => [
+			'STATUS' => [
 				'UNACKNOWLEDGED' => [
 					'ID' => 2
 				],
@@ -332,6 +349,10 @@ abstract readonly class CONST_MAPPING {
 			'CORPORATE' => [
 				'ID' => 2,
 				'DISPLAY' => 'Corporate'
+			],
+			'TEST' => [
+				'ID' => 3,
+				'DISPLAY' => 'Test calls'
 			]
 		],
 		'Campaign' => [

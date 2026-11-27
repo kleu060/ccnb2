@@ -41,12 +41,12 @@ export async function renderAccountHierarchyTab() {
         </div>
         `;
         setTimeout(async function(){
-            await renderAccountHierarchyTable();
+            // await renderAccountHierarchyTable();
 
             const accountHierarchyForm = document.getElementById('account-hierarchy-form');
             accountHierarchyForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
-                // const acc_id = document.getElementById('acc_id');
+                const acc_id = document.getElementById('account-number').value;
                 // const body = {
                 //     acc_id
                 // };
@@ -54,7 +54,7 @@ export async function renderAccountHierarchyTab() {
                 // const url = `${API_BASE}/enterprise.php?endpoint=list_account_hierarchy`;
                 // const result = await fetchAPI(url, body);
                 // const response = JSON.parse(result.response);
-                // await renderAccountHierarchyTable(response.response);
+                await renderAccountHierarchyTable(acc_id);
             });
 
         }, 500);

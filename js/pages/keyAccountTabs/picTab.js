@@ -2,6 +2,11 @@ import * as bootstrap from 'bootstrap'; // Add this at the top
 
 import { renderPicTable, renderPicSalesAccountTable }  from './functions/functions.js';
 import { renderPicModal }  from './components/picModal.js';
+
+
+import { API_BASE } from '../../config.js';
+import { fetchAPI } from '../../api/fetch-api.js';
+
 export async function renderPicTab() {
 
     const html = `
@@ -76,6 +81,7 @@ export async function renderPicTab() {
 
         const btnPicAddNew = document.getElementById('btn-pic-add-new');
         btnPicAddNew.addEventListener("click", async(e) => {
+            document.getElementById('pic-modal-message').innerHTML = "";
             document.getElementById('pic-modal-title').innerHTML = "Add Credit Account";
             document.getElementById('pic-form-action').value = "add-credit-account";
 
@@ -84,8 +90,15 @@ export async function renderPicTab() {
 
         const btnPicSalesAccountAddNew = document.getElementById('btn-pic-sales-account-add-new');
         btnPicSalesAccountAddNew.addEventListener("click", async(e) => {
+            document.getElementById('pic-modal-message').innerHTML = "";
             document.getElementById('pic-modal-title').innerHTML = "Add Sales Manager";
             document.getElementById('pic-form-action').value = "add-sales-manager";
+
+            document.getElementById('pic-entity-id').value = "";
+            document.getElementById('pic-form-name').value = "";
+            document.getElementById('pic-form-full-name').value = "";
+            document.getElementById('pic-form-email').value = "";
+            document.getElementById('pic-form-phone').value = "";
 
             picModal.show();
         });
@@ -93,25 +106,101 @@ export async function renderPicTab() {
 
         const picTable = document.getElementById('pic-table');
         picTable.addEventListener("click", async(e) => {
-            const editPidBtn = e.target.closest('.btn-edit-pic');
-            if (editPidBtn) {
+            const editCamBtn = e.target.closest('.btn-edit-cam');
+            if (editCamBtn) {
+                document.getElementById('pic-modal-message').innerHTML = "";
                 document.getElementById('pic-modal-title').innerHTML = "Edit Credit Manager";
-                document.getElementById('pic-form-action').value = "edit-credit-manager";
+                document.getElementById('pic-form-action').value = "edit-credit-account";
 
+                document.getElementById('pic-entity-id').value = editCamBtn.dataset.camId;
+                document.getElementById('pic-form-name').value = editCamBtn.dataset.camName;
+                document.getElementById('pic-form-full-name').value = editCamBtn.dataset.camFullname;
+                document.getElementById('pic-form-email').value = editCamBtn.dataset.camEmail;
+                document.getElementById('pic-form-phone').value = editCamBtn.dataset.camPhone;
                 picModal.show();
             }
         });
 
         const picSalesAccountTable = document.getElementById('pic-sales-account-table');
         picSalesAccountTable.addEventListener("click", async(e) => {
-            const editPicSalesManagerBtn = e.target.closest('.btn-edit-pic-sales-manager');
+            const editPicSalesManagerBtn = e.target.closest('.btn-edit-sam');
             if (editPicSalesManagerBtn) {
+                document.getElementById('pic-modal-message').innerHTML = "";
                 document.getElementById('pic-modal-title').innerHTML = "Edit Sales manager";
                 document.getElementById('pic-form-action').value = "edit-sales-manager";
+
+                document.getElementById('pic-entity-id').value = editPicSalesManagerBtn.dataset.camId;
+                document.getElementById('pic-form-name').value = editPicSalesManagerBtn.dataset.camName;
+                document.getElementById('pic-form-full-name').value = editPicSalesManagerBtn.dataset.camFullname;
+                document.getElementById('pic-form-email').value = editPicSalesManagerBtn.dataset.camEmail;
+                document.getElementById('pic-form-phone').value = editPicSalesManagerBtn.dataset.camPhone;
 
                 picModal.show();
             }
         });
+
+        const picForm = document.getElementById('pic-form');
+        picForm.addEventListener("submit", async(e) => {
+            e.preventDefault();
+            document.getElementById('pic-modal-message').innerHTML = "";
+            let successMessage = "";
+            let failMessage = "";
+            try {
+                const formData = new FormData(e.target);
+                
+                let data = Object.fromEntries(formData.entries());
+                const action = data["pic_form_action"];
+                let url ;
+
+                if ( action == "add-credit-account") {
+                    url = `${API_BASE}/enterprise301.php?endpoint=add_credit_account_manager`;
+                    successMessage = "Add Credit Account Manager successfully.";
+                    failMessage = "Add Credit Account Manager failed.";
+                }
+                else if ( action == "edit-credit-account" ) {
+                    url = `${API_BASE}/enterprise301.php?endpoint=edit_credit_account_manager`;
+                    successMessage = "Update Credit Account Manager successfully.";
+                    failMessage = "Update Credit Account Manager failed.";
+                }
+                else if (action == "add-sales-manager" ){
+                    url = `${API_BASE}/enterprise301.php?endpoint=add_sales_account_manager`;
+                    successMessage = "Add Sales Account Manager successfully.";
+                    failMessage = "Add Sales Account Manager failed.";
+                }
+                else if (action == "edit-sales-manager" ){
+                    url = `${API_BASE}/enterprise301.php?endpoint=edit_sales_account_manager`;
+                    successMessage = "Update Sales Account Manager successfully.";
+                    failMessage = "Update Sales Account Manager failed.";
+                }
+                const result = await fetchAPI(url, data);
+                if ( result.success == true ) {
+                    const response = JSON.parse(result.response);
+                    if ( response.error_code == 0 ) {
+                        document.getElementById('pic-modal-message').innerHTML = successMessage;
+
+                        if ( action == "add-credit-account" || action == "edit-credit-account" ){
+                            await renderPicTable();
+                            
+                        }
+                        else {
+                            await renderPicSalesAccountTable();
+                        }
+                    }
+                    else {
+                        document.getElementById('pic-modal-message').innerHTML = failMessage + " - " + response.error_description;
+                    }
+                }
+                else {
+                    document.getElementById('pic-modal-message').innerHTML = failMessage + " - Server Error";
+                }
+
+            }
+            catch (err) {
+                document.getElementById('pic-modal-message').innerHTML = failMessage + " - " + err;
+            }
+
+        });
+        
 
     }, 500);
 

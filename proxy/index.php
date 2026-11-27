@@ -311,8 +311,12 @@ switch ($endpoint) {
                         "response" => $filename
                     ];
                     echo json_encode($return);
-                    $_SESSION["latest_id_blacklist_file_".$requester] = $filename;
-                    return;
+                    // $_SESSION["latest_id_blacklist_file_".$requester] = $filename;
+                    $responseArray = json_decode($response["response"], true);
+
+                    $response["response"]["filename"] = $filename;
+                    return $response;
+                    
                 }
             }
 

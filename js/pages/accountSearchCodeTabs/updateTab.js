@@ -161,7 +161,6 @@ export async function renderUpdateTab() {
                     <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title" id="exampleModalLabel">Confirm Change Status </h5>
-                        
                     </div>
                     <div class="modal-body" id="confirmChangeStatusModalBody">
                         Confirm pull back from external, or push to external collection
@@ -169,8 +168,6 @@ export async function renderUpdateTab() {
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal" id="btn-deny-change-status-modal">No</button>
                         <button type="button" class="btn btn-primary" id="btn-confirm-change-status" >Yes</button>
-
-
                     </div>
                     </div>
                 </div>
@@ -273,8 +270,8 @@ export async function renderUpdateTab() {
                 const confirmChangeStatusModal = document.getElementById('confirmChangeStatusModal');
                 var confirmChangeStatusModalBoostrap = new bootstrap.Modal(confirmChangeStatusModal);
 
-                const selectStatusChange = document.getElementById('select-status-change');
-                console.log(selectStatusChange);
+                const selectStatusChange = document.getElementById('select-pullback').value;
+                // console.log(selectStatusChange);
                 if (selectStatusChange == null ) {
                     alert("Please select Status");
                     return;

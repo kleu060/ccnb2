@@ -44,6 +44,16 @@ abstract class CONSTMAPPING {
 			]
 		]
 	];
+	public const CALLLIST = [
+		'Status' => [
+			'UNEXPORTED' => [
+				'ID' => 1
+			],
+			'EXPORTED' => [
+				'ID' => 2
+			]
+		]
+	];
 	public const JOB = [
 		'TYPE' => [
 			'EMAIL' => [
@@ -66,11 +76,18 @@ abstract class CONSTMAPPING {
 		]
 	];
 	public const DCA = [
-		'BATCH' => [
+		'SCHEDULE' => [
 			'STATUS' => [
 				'PROCESSING' => [
 					'ID' => 1
 				],
+				'READY' => [
+					'ID' => 2
+				]
+			]
+		],
+		'BATCH' => [
+			'STATUS' => [
 				'UNACKNOWLEDGED' => [
 					'ID' => 2
 				],
@@ -162,7 +179,7 @@ abstract class CONSTMAPPING {
 				'ID' => 2,
 				'DISPLAY' => 'Dunning',
 				'VARTYPE' => 'BOOLEAN',
-				'ALLOWED_OPERATOR' => [5],
+				'ALLOWED_OPERATOR' => [5]
 			],
 			'ACC_CREATION' => [
 				'ID' => 3,
@@ -260,13 +277,13 @@ abstract class CONSTMAPPING {
 				'ID' => 18,
 				'DISPLAY' => 'Redlist Flag',
 				'VARTYPE' => 'BOOLEAN',
-				'ALLOWED_OPERATOR' => [5],
+				'ALLOWED_OPERATOR' => [5]
 			],
 			'PA' => [
 				'ID' => 19,
 				'DISPLAY' => 'PA Flag',
 				'VARTYPE' => 'BOOLEAN',
-				'ALLOWED_OPERATOR' => [5],
+				'ALLOWED_OPERATOR' => [5]
 			],
 			'CBS_DUNNING' => [
 				'ID' => 21,
@@ -336,6 +353,10 @@ abstract class CONSTMAPPING {
 			'CORPORATE' => [
 				'ID' => 2,
 				'DISPLAY' => 'Corporate'
+			],
+			'TEST' => [
+				'ID' => 3,
+				'DISPLAY' => 'Test calls'
 			]
 		],
 		'Campaign' => [

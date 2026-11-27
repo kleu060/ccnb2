@@ -2,7 +2,7 @@
 export async function renderExtraEditCommissionModal() {
     const html = ` 
         <div class="modal" id="edit-extra-commission-modal">
-            <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-dialog modal-dialog-centered modal-xl">
                 <div class="modal-content">
                     <div class="modal-header">
                             <h2>Edit Extra Commission</h2>
@@ -11,7 +11,7 @@ export async function renderExtraEditCommissionModal() {
                         <form id="edit-extra-commission-form">
                             <div class="mb-1 field-group">
                                 <label>ID</label>
-                                <span>103</span>
+                                <span id="extra_commission_version_id">103</span>
                             </div>
                             <div class="mb-1 field-group">
                                 <label>Version Name</label>
@@ -37,7 +37,14 @@ export async function renderExtraEditCommissionModal() {
                                 <tbody></tbody>
                             </table>
 
-                            </table>
+                            <div id="edit-extra-commission-error-message" class="mb-3 error-message"></div>
+                            <div class="d-flex">
+                                <input type="submit" id="save-extra-commission-btn" class="btn btn-primary me-1" value="Save Changes"/>
+                                <button type="button" id="extra-commission-calculate-btn" class="btn btn-primary me-1">Calculate</button>
+                                <button type="button" id="extra-commission-agent-list-btn" class="btn btn-primary me-1">Agent list</button>
+                                <button id="close-commission-btn" data-bs-dismiss="modal" class="btn btn-secondary">Close</button>
+                            </div>
+
                         </form>
                     </div>
                 </div>

@@ -40,7 +40,7 @@ export async function Commission() {
     : '';
 
     const extraCommissionpTab = hasCommissionSetupAccess
-    ? `<li class="nav-item pending" role="presentation">
+    ? `<li class="nav-item" role="presentation">
             <button class="nav-link ${activeTab === 'extra' ? 'active' : ''}" id="btn-extra-commission-tab" data-bs-toggle="tab" data-bs-target="#extra-commission-tab" type="button" role="tab" aria-controls="extra-commission-tab" aria-selected="${activeTab === 'setup'}">Extra Commission</button>
         </li>`
     : '';

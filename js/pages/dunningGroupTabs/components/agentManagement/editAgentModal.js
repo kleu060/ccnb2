@@ -53,7 +53,7 @@ export async function renderEditAgentModal() {
                             </div>
                             <div class="mb-1 field-group">
                                 <label>Call Group</label>
-                                <select id="callgroup-id-edit" name="callgroup_id">
+                                <select id="callgroup-id-edit" name="callgroup_id" class="form-select-sm">
                                     ${callGroupOptions}
                                 </select>
                             </div>
@@ -63,7 +63,7 @@ export async function renderEditAgentModal() {
                             </div>
                             <div class="mb-1 field-group">
                                 <label>Status</label>
-                                <select name="status" id='agent-status-edit'>
+                                <select name="status" id='agent-status-edit' class="form-select-sm">
                                     ${agentStatusesOptions}
                                 </select>
                             </div>

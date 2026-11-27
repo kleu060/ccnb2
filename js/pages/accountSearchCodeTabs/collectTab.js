@@ -16,10 +16,11 @@ export async function renderCollectTab() {
 
     const params = new URLSearchParams(window.location.search);
     const accCode = params.get('acc_code') || '';
+    const accId = params.get('acc_id') || '';
 
     const tab = "collect";
 
-    const rendorSearchFormSectionHtml = await rendorSearchFormSection(tab, accCode);
+    const rendorSearchFormSectionHtml = await rendorSearchFormSection(tab, accCode, accId);
     const rendorAccountDetailSectionHtml = await rendorAccountDetailSection(tab);
     const rendorNoResultSectionHtml = await rendorNoResultSection(tab);
     const renderAgentUpdateSectionHtml = await rendorAgentUpdateSection(tab);
@@ -68,6 +69,12 @@ export async function renderCollectTab() {
 
         setTimeout( async() => {
 
+            console.log("accID: " + accId);
+            if ( accId != "" ) {
+                console.log("accIdFormSubmit");
+                accIdFormSubmit(tab);
+            }
+
             //get Contact
             const agentUpdateTabaccountEnquiryAccCodeForm = document.getElementById(tab + "-account-enquiry-acc-code-form");
             const agentUpdateTabaccountEnquiryAccIdForm = document.getElementById(tab + "-account-enquiry-acc-id-form");
@@ -85,6 +92,7 @@ export async function renderCollectTab() {
                 agentUpdateTabselectAccountCodeSubInfo.tomselect.clear();
                 accIdFormSubmit(tab);
             });
+
 
             agentUpdateTabselectAccountCodeSubInfo.addEventListener("change", async(e)=> {
                 e.preventDefault();

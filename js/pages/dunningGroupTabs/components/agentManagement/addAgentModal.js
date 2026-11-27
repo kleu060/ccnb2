@@ -33,7 +33,7 @@ export async function renderAddAgentModal() {
 
                             <div class="mb-1 field-group">
                                 <label>Name</label>
-                                <select id="user-for-agent-add" name="user_id">
+                                <select id="user-for-agent-add" name="user_id" class="form-select-sm">
                                     <option value=""></option>
                                 </select>                            
                             </div>
@@ -43,7 +43,7 @@ export async function renderAddAgentModal() {
                             </div>
                             <div class="mb-1 field-group">
                                 <label>Call Group</label>
-                                <select id="callgroup-id-add" name="callgroup_id">
+                                <select id="callgroup-id-add" name="callgroup_id" class="form-select-sm">
                                     ${callGroupOptions}
                                 </select>
                             </div>
@@ -53,7 +53,7 @@ export async function renderAddAgentModal() {
                             </div>
                             <div class="mb-1 field-group">
                                 <label>Status</label>
-                                <select name="status">
+                                <select name="status" class="form-select-sm">
                                     ${agentStatusesOptions}
                                 </select>
                             </div>

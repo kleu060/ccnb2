@@ -1,4 +1,4 @@
-export async function rendorSearchFormSection(tab, accCode = "") {
+export async function rendorSearchFormSection(tab, accCode = "", accId = "") {
     return `
         <div class="card mb-2">
             <div class="card-body">
@@ -17,7 +17,7 @@ export async function rendorSearchFormSection(tab, accCode = "") {
                         <form id="${tab}-account-enquiry-acc-id-form">
                             <label  class="d-block">ACC_ID</label>
                             <div class="d-flex gap-1">
-                                <input type="text" id="${tab}-account-enquiry-acc-id-form-acc-id" name="account-enquiry-acc-id-form-acc-id" value=""></input>
+                                <input type="text" id="${tab}-account-enquiry-acc-id-form-acc-id" name="account-enquiry-acc-id-form-acc-id" value="${accId}"></input>
                                 <input type="hidden" id="${tab}-account-enquiry-acc-id-form-search-type" name="account-enquiry-acc-id-form-search-type" value="acc_id"></input>
                                 <button type="submit" id="${tab}-btn-submit-account-enquiry-acc-id-form" class="btn btn-primary">Search</button>
                             </div>        

@@ -13,7 +13,6 @@ import { logEvent } from '../logEvent.js';
 
 export async function AccountInquiryMain() {
 
-    logEvent('info', 'Visit Account Inquiry page');
 
     const allowedPages = window.allowed_pages;
     const hasAccountAccess = allowedPages.includes('2003');   
@@ -25,25 +24,32 @@ export async function AccountInquiryMain() {
     // Get account_no from query string
     const params = new URLSearchParams(window.location.search);
     const accountNo = params.get('account_code') || '';
+    const defaultTab = params.get('tab') || '';
     // const account = await getAccount(accountNo);
     const actions = await getAccountActionHistory(accountNo);
+
+    // Determine which specific tab should be active based on priority order
+    const activeTab = hasAccountAccess ? 'account' 
+                    : hasCollectAccess ? 'collect' 
+                    : hasUpdateAccess ? 'update' 
+                    : '';
 
     //Render Tabs
     const accountTab = hasAccountAccess 
         ? `<li class="nav-item" role="presentation">
-            <button class="nav-link active" id="btn-account-tab" data-bs-toggle="tab" data-bs-target="#account-tab" type="button" role="tab" aria-controls="account-tab" aria-selected="true" data-parent="Account Inquiry">Account</button>
+            <button class="nav-link ${activeTab === 'account' ? 'active' : ''}" id="btn-account-tab" data-bs-toggle="tab" data-bs-target="#account-tab" type="button" role="tab" aria-controls="account-tab" aria-selected="true" data-parent="Account Inquiry">Account</button>
            </li>`
         : '';
     
     const collectTab = hasCollectAccess
         ?   `<li class="nav-item" role="presentation">
-                <button class="nav-link" id="btn-collect-tab" data-bs-toggle="tab" data-bs-target="#collect-tab" type="button" role="tab" aria-controls="collect-tab" aria-selected="false" data-parent="Account Inquiry">Collect</button>
+                <button class="nav-link ${activeTab === 'collect' ? 'active' : ''}" id="btn-collect-tab" data-bs-toggle="tab" data-bs-target="#collect-tab" type="button" role="tab" aria-controls="collect-tab" aria-selected="false" data-parent="Account Inquiry">Collect</button>
             </li>`
         : '';
 
     const updateTab = hasUpdateAccess 
         ?  `<li class="nav-item" role="presentation">
-                <button class="nav-link" id="btn-update-tab" data-bs-toggle="tab" data-bs-target="#update-tab" type="button" role="tab" aria-controls="update-tab" aria-selected="false" data-parent="Account Inquiry">Update</button>
+                <button class="nav-link ${activeTab === 'update' ? 'active' : ''}" id="btn-update-tab" data-bs-toggle="tab" data-bs-target="#update-tab" type="button" role="tab" aria-controls="update-tab" aria-selected="false" data-parent="Account Inquiry">Update</button>
             </li>`
         : '';
     
@@ -54,7 +60,7 @@ export async function AccountInquiryMain() {
     // const agentUpdateTabHtml = hasAgentUpdateAccess ? await renderAgentUpdateTab() : '';
     // const updateHtml = hasUpdateAccess ? await renderUpdateTab() : '';
 
-    return `
+    const html =  `
         <section class="container-fluid account-code-section">
             <!-- Tabs Navigation -->
             <div class="row mb-3">
@@ -77,4 +83,13 @@ export async function AccountInquiryMain() {
             </div>
         </section>
     `;
+    setTimeout(() => {
+
+        if ( defaultTab == "collect") {
+            document.getElementById('btn-collect-tab').click();
+            // document.getElementById('collect-btn-submit-account-enquiry-acc-id-form').click();
+        }
+    },500);
+
+    return html;
 }

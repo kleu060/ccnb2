@@ -170,7 +170,7 @@ export async function rendorAccountDetailSection(tab) {
 
                         <div class="col">
                             <div class="field-group">
-                                <label class="">BIG</label>
+                                <label class="">Bill Message Group</label>
                                 <span  x-text="account.big"></span>
                             </div>
                         </div>

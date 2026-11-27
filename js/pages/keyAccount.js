@@ -1,3 +1,5 @@
+import * as bootstrap from 'bootstrap';
+
 import { renderAccountListingTab } from "./keyAccountTabs/accountListingTab.js";
 import { renderAccountHierarchyTab } from "./keyAccountTabs/accountHierarchyTab.js";
 import { renderbrnProfileTab } from "./keyAccountTabs/brnProfileTab.js";
@@ -44,6 +46,34 @@ export async function KeyAccount() {
                 </div>
             </section>
         `;
+
+        setTimeout(function() {
+            var triggerTabList = [].slice.call(document.querySelectorAll('#key-account-tabs button'));
+            triggerTabList.forEach(function (triggerEl) {
+                var tabTrigger = new bootstrap.Tab(triggerEl)
+    
+                triggerEl.addEventListener('click', function (event) {
+                    event.preventDefault();
+    
+                    console.log(triggerEl.id);
+                    console.log("tab click");
+    
+                    if ( triggerEl.id == "btn-brn-profile-tab" ) {
+                        const addBrnContainer = document.getElementById('add-brn-container');
+                        const updateBrnProfileContainer = document.getElementById('update-brn-profile-container');
+                        const distributionProfileContainer = document.getElementById('distribution-profile-container');
+
+                        addBrnContainer.classList.add('d-none');
+                        updateBrnProfileContainer.classList.add("d-none");
+                        distributionProfileContainer.classList.add("d-none");
+                    }
+
+                    tabTrigger.show();
+                });
+            });
+                    
+
+        }, 500)
 
     return html;
 }

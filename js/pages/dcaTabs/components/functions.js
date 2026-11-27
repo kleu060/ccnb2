@@ -19,10 +19,20 @@ const columnsConfig = {
 
     ],
     dcaManage: [
-        { title: "Action", data: "action" },
+        { 
+            title: "Action", 
+            data: "batch_id",
+            render: function(data, type, row) {
+                return `
+                    <button class="btn btn-primary btn-dca-list-batch-download" data-batch-id="${data}">Download</button>
+                    <button class="btn btn-primary btn-assign-dca" data-batch-id="${data}">Assigned DCA</button>
+                    `;
+            } 
+
+        },
         { title: "Batch ID", data: "batch_id" },
-        { title: "Date", data: "date" },
-        { title: "Account Count", data: "account_count" },
+        { title: "Date", data: "batch_date" },
+        { title: "Account Count", data: "total_account" },
         { title: "Total Amount", data: "total_amount" },
     ],
     dcaDispatch: [
@@ -116,6 +126,13 @@ const columnsConfig = {
         { title: "Name", data: "user_name"},
         { title: "DCA Code", data: "dca_code"},
         { title: "Modify Date", data: "modify_date"},
+    ],
+    assignedDca: [
+        { title: "DCA", data: "batch_id"},
+        { title: "Start Date", data: "batch_date"},
+        { title: "End Date", data: "batch_date"},
+        { title: "Count", data: "total_account"},
+        { title: "Total Amount", data: "total_amount"},
     ]
 };
 
@@ -211,17 +228,18 @@ export async function renderCampaignSetupTable() {
 
 
 export async function getDcaManageData() {
-    await new Promise(resolve => setTimeout(resolve, 200)); // simulate API
-    return mockData["dcaManageData"] || [];
+    // await new Promise(resolve => setTimeout(resolve, 200)); // simulate API
+    // return mockData["dcaManageData"] || [];
 
-    // const url = `${API_BASE}/dunningGroup.php?endpoint=list_internal_campaign`;
-    // const responseJson = await fetchAPI(url);
-    // if ( responseJson.success == true ) {
-    //     return JSON.parse(responseJson.response);
-    // }
-    // else {
-    //     console.error("Failed to fetch campaign data");
-    // }
+    const url = `${API_BASE}/dcaDispatchManage.php?endpoint=list_dca_batch`;
+    const responseJson = await fetchAPI(url);
+    if ( responseJson.success == true ) {
+        const json = JSON.parse(responseJson.response);
+        return json.list;
+    }
+    else {
+        console.error("Failed to fetch campaign data");
+    }
 
 }
 
@@ -234,46 +252,25 @@ export async function renderDcaManageTable() {
     // let data = [];
     const data = await getDcaManageData();
     
-    // const type = "Dunning";
-    // const body = {type};
-    // const url = `${API_BASE}/getMapping.php`;
-    // const dunningConstantJson  = await fetchAPI(url, body);
-    // const campaignStatus = dunningConstantJson.Campaign.Status;
-
-    // campaigns.forEach(function(campaign) {
-    //     const statusObj = Object.values(campaignStatus).find(s => s.ID === Number(campaign.status));
-    //     const statusDisplay = statusObj ? statusObj.DISPLAY : (campaign.status ?? "0");
-        
-
-    //     let tmp = {  
-    //         action: `<button class="btn btn-primary btn-dca-dispatch" data-campaign-id="${campaign.id}">Dispatch</button>`,
-    //         id: campaign.id,
-    //         campaign_name: campaign.campaign_name,
-    //         dunning_group_name: campaign.dunning_group_name,
-    //         overdue_days: campaign.overdue_days,
-    //         validity: campaign.validity,
-    //         status: statusDisplay,
-    //         }
-    //         data.push(tmp);
-    //     });
+ 
     
-    // renderTable("dca-manage-table", columnsConfig["dcaManage"] , data)    
+    renderTable("dca-manage-table", columnsConfig["dcaManage"] , data)    
 
-    if (dcaManageTable) {
-        dcaManageTable.destroy();
-        document.querySelector("#dca-manage-table tbody").innerHTML = "";
-        document.querySelector("#dca-manage-table thead").innerHTML = "";
-    }
+    // if (dcaManageTable) {
+    //     dcaManageTable.destroy();
+    //     document.querySelector("#dca-manage-table tbody").innerHTML = "";
+    //     document.querySelector("#dca-manage-table thead").innerHTML = "";
+    // }
     
-    // Create new DataTable
-    dcaManageTable = new DataTable("#dca-manage-table", {
-        data: data,
-        columns: columnsConfig["dcaManage"],
-        searching: false,
-        language: {
-            emptyTable: "No Data"
-        }
-    });
+    // // Create new DataTable
+    // dcaManageTable = new DataTable("#dca-manage-table", {
+    //     data: data,
+    //     columns: columnsConfig["dcaManage"],
+    //     searching: false,
+    //     language: {
+    //         emptyTable: "No Data"
+    //     }
+    // });
 }
 
 
@@ -553,4 +550,26 @@ export async function renderLoginUserTable() {
     const data = await getLoginUserData();
 
     renderTable("dca-login-user-table", columnsConfig["loginUserTable"] , data)    
+}
+
+
+async function getAssignedDcaTable(batchId) {
+    let body = {
+        batchId
+    };
+    const url = `${API_BASE}/dcaDispatchManage.php?endpoint=show_assigned_dca_for_batch`;
+    const responseJson = await fetchAPI(url, body);
+    if ( responseJson.success == true ) {
+        const json = JSON.parse(responseJson.response);
+        return json.list;
+    }
+    else {
+        console.error("Failed to fetch campaign data");
+    }
+}
+
+export async function renerAssignedDcaTable(batchId) {
+    const data = await getAssignedDcaTable(batchId);
+
+    renderTable("assigned-dca-table", columnsConfig["assignedDca"] , data);
 }

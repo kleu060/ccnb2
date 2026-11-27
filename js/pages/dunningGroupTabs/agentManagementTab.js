@@ -16,7 +16,8 @@ export async function renderAgentManagementTab(activeTab) {
                     <div class="d-flex gap-2">
                         <h1>Agent Management</h1>
                         <div>
-                            <button class="btn btn-primary" id="btn-add-new-agent">Add New Agent</button>
+                            <button class="btn btn-primary me-2" id="btn-add-new-agent">Add New Agent</button>
+                            <button class="btn btn-primary" id="btn-download-agent-list">Download Agent List</button>
                         </div>
                     </div>
                     <section id="agent-management-section">

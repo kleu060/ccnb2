@@ -2,12 +2,25 @@ import DataTable from "datatables.net-bs5";
 import "datatables.net-bs5/css/dataTables.bootstrap5.css";
 import { API_BASE } from '../../../config.js';
 import { fetchAPI } from '../../../../js/api/fetch-api.js';
+import {renderTable} from '../../../api/render-table.js'
+
 
 const columnsConfig = {
     campaignTable: [
-        { title: "Action", data: "action"},
-        { title: "ID", data: "id"},
-        { title: "Date", data: "date"},
+        { 
+            title: "Action", 
+            data: "status_id",
+            render: function(data, type, row) {
+                if ( data == 3 ) { //ACKNOWLEDGED
+                    return `<button class="btn btn-primary btn-download" data-batch-id="${row.batch_id}">Download</button>`;
+                }
+                else {
+                    return `<button class="btn btn-primary btn-acknowledge" data-batch-id="${row.batch_id}">Acknowledge</button>`;
+                }
+            }
+        },
+        { title: "Batch ID", data: "batch_id"},
+        { title: "Schedule Date", data: "schedule_date"},
         { title: "Record Count", data: "record_count"},
 
     ],
@@ -50,26 +63,24 @@ const mockData = {
 
 
 async function getCampaignData() {
-    await new Promise(resolve => setTimeout(resolve, 200)); // simulate API
-    return mockData["campaignTableData"] || [];
+    // await new Promise(resolve => setTimeout(resolve, 200)); // simulate API
+    // return mockData["campaignTableData"] || [];
+
+    const url = `${API_BASE}/dcaDispatchManage.php?endpoint=list_dca_agency_batch`;
+    const responseJson = await fetchAPI(url);
+    if ( responseJson.success == true ) {
+        const response = JSON.parse(responseJson.response);
+        return response.list;
+    }
+    else {
+        console.error("Failed to fetch Account HierarchyData data");
+    }
 }
 
 let campaignTable = null;
 export async function loadCampaignTable() {
     const data = await getCampaignData();
 
-    if (campaignTable) {
-        campaignTable.destroy();
-        // document.querySelector("#commission-agent-table tbody").innerHTML = "";
-        // document.querySelector("#user-management-table-header").innerHTML = "";
-    }
+    renderTable("dca-agency-campaign-table", columnsConfig["campaignTable"] , data);
 
-    campaignTable = new DataTable("#dca-agency-campaign-table", {
-        data: data,
-        columns: columnsConfig["campaignTable"],
-        searching: false,
-        stateSave: true,
-        order: [] // FIXED: Disables the initial default sort
-
-    });
 }

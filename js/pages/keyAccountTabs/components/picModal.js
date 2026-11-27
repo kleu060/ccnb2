@@ -9,7 +9,8 @@ export async function renderPicModal() {
                     </div>
                     <div class="modal-body">
                         <form id="pic-form">
-                            <input type="hidden" name="action" id="pic-form-action" value="add"/>
+                            <input type="hidden" name="pic_form_action" id="pic-form-action" value="add"/>
+                            <input type="hidden" name="entity_id" id="pic-entity-id" value=""/>
                             <div class="mb-1 field-group">
                                 <label>Name</label>
                                 <input type="text" name="name" id="pic-form-name"/>
@@ -26,8 +27,10 @@ export async function renderPicModal() {
                                 <label>Phone</label>
                                 <input type="text" name="phone" id="pic-form-phone"/>
                             </div>
+                            <div class="error-message" id="pic-modal-message"></div>
                             <div>
                                 <button type="submit" class="btn btn-primary" id="btn-pic-form-submit">Submit</button>
+                                <button type="button" data-bs-dismiss="modal" class="btn btn-primary" >Close</button>
                             </div>
                         </form>
                     </div>
@@ -35,6 +38,11 @@ export async function renderPicModal() {
             </div>
         </div>
     `;
+
+    setTimeout(function(){
+        
+    }, 500);
+        
 
     return html;
 }

@@ -78,7 +78,7 @@ class ProxyClient {
 
             $return = [
                 "success" => false,
-                "response" => json_enocde($returnResponse)
+                "response" => json_encode($returnResponse)
             ];
             curl_close($ch);
             return json_encode($return);

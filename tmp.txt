@@ -23,3 +23,107 @@ let statusOptions = Object.values(dunningStatus).map(status => `
 /* Get Permission, get permission constant from js/variables.js */
 const allowedPages = window.allowed_pages;
 const hasAccess = allowedPages.includes('5001');   
+
+
+/* Form Submit */
+const formData = new FormData(editUserForm);
+const body = Object.fromEntries(formData.entries());
+const url = `${API_BASE}/user.php?endpoint=edit_user`;
+const response = await fetchAPI(url, body);
+
+
+
+
+/* set active tab  ( DunningGroupMain>js ) */
+
+const allowedPages = window.allowed_pages;
+    const hasDunningAccess = allowedPages.includes('5001');   
+    const hasDunningSetupAccess = allowedPages.includes('5002');
+    const hasCreateDunningAccess = allowedPages.includes('5003');
+    const hasCampaignSetupAccess = allowedPages.includes('5004');
+    const hasAgentAccess = allowedPages.includes('5005');
+
+
+    // Determine which specific tab should be active based on priority order
+    const activeTab = hasDunningAccess ? 'dunning' 
+                    : hasDunningSetupAccess ? 'setup' 
+                    : hasCreateDunningAccess ? 'create' 
+                    : hasCampaignSetupAccess ? 'campaignSetup' 
+                    : hasAgentAccess ? 'agent' 
+                    : '';
+
+    const allowedPages = window.allowed_pages;
+    const hasDunningAccess = allowedPages.includes('5001');   
+    const hasDunningSetupAccess = allowedPages.includes('5002');
+    const hasCreateDunningAccess = allowedPages.includes('5003');
+    const hasCampaignSetupAccess = allowedPages.includes('5004');
+    const hasAgentAccess = allowedPages.includes('5005');
+
+
+    // Determine which specific tab should be active based on priority order
+    const activeTab = hasDunningAccess ? 'dunning' 
+                    : hasDunningSetupAccess ? 'setup' 
+                    : hasCreateDunningAccess ? 'create' 
+                    : hasCampaignSetupAccess ? 'campaignSetup' 
+                    : hasAgentAccess ? 'agent' 
+                    : '';
+
+    const dunningTab = hasDunningAccess
+    ? `<li class="nav-item" role="presentation">
+            <button class="nav-link ${activeTab === 'dunning' ? 'active' : ''}" id="btn-dunning-group-tab" data-bs-toggle="tab" data-bs-target="#dunning-group-tab" type="button" role="tab" aria-controls="dunning-group-tab" aria-selected="${activeTab === 'dunning'}">Dunning Group/Campaign</button>
+        </li>`
+    : ''; 
+
+    const dunningSetupTab = hasDunningSetupAccess
+    ? `<li class="nav-item" role="presentation">
+            <button class="nav-link ${activeTab === 'setup' ? 'active' : ''}" id="btn-dunning-group-setup-tab" data-bs-toggle="tab" data-bs-target="#dunning-group-setup-tab" type="button" role="tab" aria-controls="dunning-group-setup-tab" aria-selected="${activeTab === 'setup'}">Dunning Group Setup</button>
+        </li>`
+    : '';
+
+    const campaignSetupTab = hasCampaignSetupAccess
+    ? `<li class="nav-item" role="presentation">
+            <button class="nav-link ${activeTab === 'campaignSetup' ? 'active' : ''}" id="btn-campaign-setup-tab" data-bs-toggle="tab" data-bs-target="#campaign-setup-tab" type="button" role="tab" aria-controls="campaign-setup-tab" aria-selected="${activeTab === 'campaignSetup'}">Campaign Setup</button>
+        </li>`
+    : '';
+
+    const createDunningTab = hasCreateDunningAccess
+    ? `<li class="nav-item" role="presentation">
+            <button class="nav-link ${activeTab === 'create' ? 'active' : ''}" id="btn-create-dunning-group-tab" data-bs-toggle="tab" data-bs-target="#create-dunning-group-tab" type="button" role="tab" aria-controls="create-dunning-group-tab" aria-selected="${activeTab === 'create'}">Create Dunning Group/Campaign</button>
+        </li>`
+    : '';
+
+    const agentTab = hasAgentAccess
+    ? `<li class="nav-item" role="presentation">
+            <button class="nav-link ${activeTab === 'agent' ? 'active' : ''}" id="btn-agent-management-tab" data-bs-toggle="tab" data-bs-target="#agent-management-tab" type="button" role="tab" aria-controls="agent-management-tab" aria-selected="${activeTab === 'agent'}">Agent Management</button>
+        </li>`
+    : '';
+
+
+
+
+
+
+
+
+==========================
+
+try {
+    const result = await fetchAPI(url, body);
+                    if ( result.success == true ) {
+                        const response = JSON.parse(result.response);
+                        if ( response.error_code == 0) {
+                            document.getElementById('edit-brn-message').innerHTML = "Update BRN success";
+                            document.getElementById('edit-brn-hidden').value = document.getElementById('edit-brn');
+                        }
+                        else {
+                            document.getElementById('edit-brn-message').innerHTML = "Update BRN fail - " + response.error_code + " " + response.error_description;
+                        }
+                    }
+                    else {
+                        const response = JSON.parse(result.response);
+                        document.getElementById('edit-brn-message').innerHTML = "Update BRN fail - " + response.error_code + " " + response.error_description;
+                    }
+                }
+                catch ( err ) {
+                    document.getElementById('edit-brn-message').innerHTML = "Update BRN fail - " + err;
+                }

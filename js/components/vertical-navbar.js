@@ -26,7 +26,7 @@ export async function renderVerticalNavBar() {
         `: '';
 
 
-        html += ["2003", "2043", "2005"].some(id => allowedPages.includes(id)) ? `
+        html += ["2003", "2004", "2005"].some(id => allowedPages.includes(id)) ? `
             <li id="menu-item-account-inquiry" class="menu-item">
                 <a href="account-inquiry">
                     <span class="icon icon-user bg-white"></span>Account Inquiry
@@ -35,7 +35,7 @@ export async function renderVerticalNavBar() {
         ` : '';
 
         html += allowedPages.includes("3001") ? `
-            <li id="menu-item-key-account" class="menu-item pending">
+            <li id="menu-item-key-account" class="menu-item ">
                 <a href="key-account">
                     <span class="icon icon-key-account bg-white"></span>Key Account
                 </a>
@@ -94,7 +94,7 @@ export async function renderVerticalNavBar() {
         html += allowedPages.includes("8001") ? `
             <li id="menu-item-comission" class="menu-item">
                 <a href="commission">
-                    <span class="icon icon-commission bg-white"></span>Comission
+                    <span class="icon icon-commission bg-white"></span>Commission
                 </a>
             </li>
         ` : '';

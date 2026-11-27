@@ -80,12 +80,11 @@ const columnsConfig = {
                 return `<button class="btn btn-primary text-nowrap btn-edit-dca-profile" data-dca-profile-id="${data}">Download ACCT List</button>`;
             }
         },
-        { title: "Record ID", data: "id" },
-        { title: "YYYMM", data: "yyyymm" },
-        { title: "Agent ID", data: "agent_name" },
+
+        { title: "Agent Name", data: "agent_name" },
         { title: "Plan", data: "plan" },
         { title: "Case Count", data: "case_count" },
-        { title: "Collect Amount", data: "collect_amount" },
+        { title: "Target Amount", data: "target_amount" },
         { title: "Collect include reversal day 1", data: "collect_include_rev_day_1" },
         { title: "Commission Day 1", data: "commission_1" },
         { title: "Collect include reversal day 7", data: "collect_include_rev_day_7" },
@@ -144,16 +143,50 @@ const columnsConfig = {
 
     ],
     extra: [
-        { title: "Action", data: "id" },
+        { 
+            title: "Action", 
+            data: "id",
+            render: function(data, type, row) {
+                let buttons = "";
+                if ( row.status == 3 ) {
+                    buttons += `<button class="btn btn-primary text-nowrap btn-edit-extra-commission" data-extra-commission-name="${row.name}" data-extra-commission-remark="${row.remark}" data-extra-commission-id="${data}">Edit</button>`;
+                }
+                else {
+                    buttons += `<button class="btn btn-primary text-nowrap btn-view-extra-commission"  data-extra-commission-name="${row.name}" data-extra-commission-remark="${row.remark}" data-extra-commission-id="${data}">View</button>`;
+                }
+                buttons += `<button class="ms-1 btn btn-primary text-nowrap btn-change-status-extra-commission" data-extra-commission-id="${data}">Change Status</button>`;
+                return buttons;
+            }
+        },
         { title: "ID", data: "id" },
         { title: "Version Name", data: "name" },
         { 
             title: "Status", 
             data: "status",
-            render: function(data, type, row, meta) {
-                const obj = Object.values(commissionVersionStatuses).find(s => s.ID === Number(data));
-                const display = obj ? obj.DISPLAY : (data ?? "1");
-                return `<span data-bracket-id="${data}">${display}</span>`;
+            render: function (data, type, row) {
+                // const statusObj = Object.values(campaignStatus).find(s => s.ID === Number(campaign.status));
+                // const statusDisplay = statusObj ? statusObj.DISPLAY : (campaign.status ?? "0");
+                console.log(data);
+                let options = `<select class="sel-extra-commission-status form-select-sm">`;
+                options += Object.entries(commissionVersionStatuses)
+                    .map(([key, value]) => {
+                        console.log(data );
+                        console.log(value.ID);
+                        console.log(value.DISPLAY);
+
+                        if ( data == value.ID ) {
+                            return `<option value="${value.ID}" selected>${value.DISPLAY}</option>`
+                        }
+                        else {
+                            return `<option value="${value.ID}">${value.DISPLAY}</option>`
+                        }
+                        
+                    })
+                    .join('');
+                options += `</select>`;
+
+                console.log(options);
+                return options;
             } 
         },
         { title: "Remark", data: "remark" },
@@ -166,6 +199,59 @@ const columnsConfig = {
         { title: "Last Month Reduction", data: "last_month_reduction" },
         { title: "After Adjustment", data: "after_adjustment" },
 
+    ],
+
+    commissionManageTeamBonus: [
+        {
+            title: "Action",
+            data: "callgroup_id", // 1. Map this directly to your unique row ID property (e.g., dca_id)
+            render: function(data, type, row) {
+                return `<button class="btn btn-primary text-nowrap btn-edit-dca-profile" data-dca-profile-id="${data}">Download ACCT List</button>`;
+            }
+        },
+
+        { 
+            title: "Group", 
+            data: "callgroup_id",
+            render : function(data, type, row) {
+                const obj = Object.values(dunningCallGroupMapping).find(s => s.ID === Number(data));
+                const display = obj ? obj.DISPLAY : (data ?? "1");
+                return `<span data-callgroup-id="${data}">${display}</span>`;
+            }
+        },
+        { title: "Case Count", data: "case_count" },
+        { title: "Target Amount", data: "target_amount" },
+        { title: "Team", data: "team" },
+        { title: "Collected_amount day 7", data: "collected_amount" },
+        { title: "%", data: "performance" },
+        { title: "if attain", data: "threshold" },
+        { title: "bonus", data: "bonus" },
+    ],
+
+
+    commissionExtraTeamBonus: [
+        { 
+            title: "Action", 
+            data: "callgroup_id",
+            render: function(data, type, row) {
+                return `<button class="btn btn-primary text-nowrap btn-edit-extra-commission-team-bonus" data-extra-commission-callgroup-id="${data}">Edit</button>`;
+            }
+        },
+        { title: "Group", data: "callgroup_id" },
+        { 
+            title: "% attain", 
+            data: "threshold",
+            render: function(data, type, row) {
+                return `<input type="text" class="form-text extra-commission-team-bonus-percent-attain" value="${data}" />`;
+            } 
+        },
+        { 
+            title: "Team Bonus Amount", 
+            data: "bonus",
+            render: function(data, type, row) {
+                return `<input type="text" class="form-text extra-commission-team-bonus-amount" value="${data}" />`;
+            }
+        },
     ],
 };
 
@@ -493,45 +579,51 @@ export async function loadCommissionEditComissionTable(version_id) {
 
     renderTable("edit-commission-table", columnsConfig["editCommission"] , data, false);
 
-    // if (editCommissionTable) {
-    //     editCommissionTable.destroy();
-    //     document.querySelector("#edit-commission-table tbody").innerHTML = "";
-    //     // document.querySelector("#user-management-table-header").innerHTML = "";
-    // }
 
-    // editCommissionTable = new DataTable("#edit-commission-table", {
-    //     data: data,
-    //     columns: columnsConfig["editCommission"],
-    //     searching: false,
-    //     stateSave: true,
-    //     order: [] // FIXED: Disables the initial default sort
-    // });
 }
 
 
-async function getCommissionEditExtraComissionData() {
-    await new Promise(resolve => setTimeout(resolve, 200)); // simulate API
-    return commissionMockData["editCommission"] || [];
+async function getCommissionEditExtraComissionData(extraCommissionId) {
+    // await new Promise(resolve => setTimeout(resolve, 200)); // simulate API
+    // return commissionMockData["editCommission"] || [];
+     const url = `${API_BASE}/commissionManage.php?endpoint=view_extra_commission_rate`;
+
+    const body = {
+        extraCommissionId
+    };
+    const responseJson = await fetchAPI(url, body);
+    // console.log(responseJson);
+    if ( responseJson.success == true ) {
+        const json = JSON.parse(responseJson.response);
+        return json.extra_rate_table;
+        
+    }
+    else {
+        console.error("Failed to fetch commission table data");
+    }
 }
 
 let editExtraCommissionTable = null;
-export async function loadCommissionEditExtraComissionTable() {
-    const data = await getCommissionEditExtraComissionData();
+export async function loadCommissionEditExtraComissionTable(extraCommissionId) {
+    const data = await getCommissionEditExtraComissionData(extraCommissionId);
+    
+    let type = "Dunning";
+    let body = {
+        type
+    };
+    const url2 = `${API_BASE}/getMapping.php`;
+    const dunningJson  = await fetchAPI(url2, body);
+    dunningCallGroupMapping  = dunningJson.CallGroup;
 
-    if (editExtraCommissionTable) {
-        editExtraCommissionTable.destroy();
-        document.querySelector("#edit-extra-commission-table tbody").innerHTML = "";
-        // document.querySelector("#user-management-table-header").innerHTML = "";
-    }
+    type = "Commission";
+    body = {
+        type
+    };
+    const commissionJson  = await fetchAPI(url2, body);
+    commissionInternalBucketMapping  = commissionJson.Internal.Bucket;
+    commissionInternalBracketMapping  = commissionJson.Internal.Bracket;
 
-    editExtraCommissionTable = new DataTable("#edit-extra-commission-table", {
-        data: data,
-        columns: columnsConfig["editCommission"],
-        searching: false,
-        stateSave: true,
-        order: [] // FIXED: Disables the initial default sort
-
-    });
+    renderTable("edit-extra-commission-table", columnsConfig["editCommission"] , data, false);
 }
 
 
@@ -558,6 +650,56 @@ export async function downloadCommssionSummaryTable() {
         order: [] // FIXED: Disables the initial default sort
 
     });
+}
+
+async function getCommissionManageTeamBonusData(year, month) {
+    const url = `${API_BASE}/commissionManage.php?endpoint=view_team_bonus`;
+    const data = {
+        "year": year,
+        "month": month,
+    };
+    const responseJson = await fetchAPI(url, data);
+    // console.log(responseJson);
+    if ( responseJson.success == true ) {
+        const json = JSON.parse(responseJson.response);
+        return json.list;    
+    }
+    else {
+        console.error("Failed to fetch commission table data");
+    }
+}
+
+export async function loadCommissionManageTeamBonusTable(year, month) {
+    const data = await getCommissionManageTeamBonusData(year, month);
+    renderTable("commission-manage-team-bonus-table", columnsConfig["commissionManageTeamBonus"] , data, false);
+}
+
+
+
+
+
+async function getCommissionExtraTeamBonusData() {
+    // await new Promise(resolve => setTimeout(resolve, 200)); // simulate API
+    // return commissionMockData["downloadCommissionSummary"] || [];
+    // return [];
+    const url = `${API_BASE}/commissionManage.php?endpoint=list_team_bonus_table`;
+
+    const responseJson = await fetchAPI(url);
+    // console.log(responseJson);
+    if ( responseJson.success == true ) {
+        const json = JSON.parse(responseJson.response);
+        return json.list;    
+    }
+    else {
+        console.error("Failed to fetch commission table data");
+    }
+}
+
+export async function loadCommissionExtraTeamBonusTable() {
+    const data = await getCommissionExtraTeamBonusData();
+
+    console.log(data);
+    renderTable("commission-extra-team-bonus-table", columnsConfig["commissionExtraTeamBonus"] , data, false);
 }
 
 
