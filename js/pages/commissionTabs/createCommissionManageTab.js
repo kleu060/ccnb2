@@ -1,6 +1,9 @@
 // Page 802, Commission > Manage
 
-import { downloadCommssionSummaryTable, loadCommissionManageTable, loadCommissionManageTeamBonusTable } from './functions/functions.js';
+import { loadCommissionManageTable, loadCommissionManageTeamBonusTable } from './functions/functions.js';
+
+import { API_BASE } from '../../config.js';
+import { fetchAPI } from '../../api/fetch-api.js';
 
 export async function renderCommissionManageTab(activeTab) {
     const currentDate = new Date();
@@ -58,7 +61,7 @@ export async function renderCommissionManageTab(activeTab) {
 
                     <div class="card d-none" id="commission-manage-table-container">
                         <div class="card-body">
-                            <div class="row">
+                            <div class="row mb-2">
                                 <div class="col-12">
                                     <table id="commission-manage-table">
                                         <thead></thead>
@@ -67,20 +70,16 @@ export async function renderCommissionManageTab(activeTab) {
                                 </div>
                             </div>
 
-                            <div class="row mb-2">
-                                <div class="col-12">
-                                    <button class="btn btn-primary" id="download-commission-summary">Download Commission Summary</button>
-                                    <div class="d-none" id="commission-summary-table-container">
-                                        <table id="commission-summary-table""></table>
-                                    </div>
-                                </div>
-                            </div>
+
                             <hr />
 
                             <div>
                                 <div class="d-flex">
                                     <h2 class="me-2">Team Bonus</h2>
-                                    <button class="btn btn-primary btn-download-team-member">Download Team Member</button>
+                                    <div class="d-flex">
+                                        <button class="btn btn-primary" id="btn-download-team-member">Download Team Member</button>
+                                        <div class="ms-1 error-message" id="download-team-member-message"></div>
+                                    </div>
                                 </div>
                                 <table id="commission-manage-team-bonus-table">
                                     <thead></thead>
@@ -93,31 +92,197 @@ export async function renderCommissionManageTab(activeTab) {
                 
             </div>
         </div>
-    `;
+`;
 
     setTimeout(async function(){
 
         const commissionManageSearchForm = document.getElementById('commission-manage-search-form');
-            commissionManageSearchForm.addEventListener('submit', async(e) => {
-                e.preventDefault();
-    
-                const year = document.getElementById('sel-year').value;
-                const month = document.getElementById('sel-month').value;
-                document.getElementById('commission-manage-table-container').classList.remove("d-none");
+        commissionManageSearchForm.addEventListener('submit', async(e) => {
+            e.preventDefault();
 
-                await loadCommissionManageTable(year, month);
-                await loadCommissionManageTeamBonusTable(year, month);
+            const year = document.getElementById('sel-year').value;
+            const month = document.getElementById('sel-month').value;
+            document.getElementById('commission-manage-table-container').classList.remove("d-none");
 
-    
+            await loadCommissionManageTable(year, month);
+            await loadCommissionManageTeamBonusTable(year, month);
+
+
+
+        });
+
+        const commissionManageTable = document.getElementById('commission-manage-table');
+        commissionManageTable.addEventListener('click', (e) => {
+            const btnDownladAcctList = e.target.closest('.btn-downlad-acct-list');
+            if (btnDownladAcctList) {
+                btnDownladAcctList.innerHTML = "Downloading ACCT List...";
+                btnDownladAcctList.disabled = true;
+
+                const agentId = btnDownladAcctList.dataset.agentId;
+                const url = `${API_BASE}/commissionManage.php?endpoint=download_account_list_for_agent`;
+            fetch(url, {
+                method: "POST",
+                body: JSON.stringify({
+                    agentId: agentId, // Replace with your actual variable or string
+                }),
+                credentials: "include"
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
+                return response.json(); // Parse JSON response from PHP
+            })
+            .then(data => {
+                // SUCCESS: Executed when the fetch completely finishes                    
+                // Show the download link or success message
+                if (data.success) {
+                    // console.log(`${API_BASE}/download-blacklist.php?file=${data.response}`);
+                    window.location.href = `${API_BASE}/download-blacklist.php?file=${data.response}`;
+                    alert("Download Complete");
+                }
+                else {
+                    if ( data.response.error_code == 2) {
+                        document.getElementById("expire-container").style.display = "block";
+                        //access token expire;
+                        setTimeout(function(){
+                            document.getElementById("expire-container").style.display = "none";
+                            window.location.href="/ccnb2/login?msg=Access token expired";
+                        }, 3000);
+                    }
+                    alert("Download failed: "  + data.response.error_description);
+
+                }
+            })
+            .catch(error => {
+                // ERROR: Executed if the network fails or PHP returns an error
+                console.error("Fetch failed:", error);
+                alert("Fetch failed:", error);
+            })
+            .finally( () => {
+                btnDownladAcctList.innerHTML = "Download ACCT List";
+                btnDownladAcctList.disabled = false;
+            });
+
+
+            }
+        });
+
+
+        const downloadCommissionSummary = document.getElementById('download-commission-summary');
+        downloadCommissionSummary.addEventListener('click', async(e) => {
+            downloadCommissionSummary.innerHTML = "Downloading Commission Summary...";
+            downloadCommissionSummary.disabled = true;
+
+            const year = document.getElementById('sel-year').value;
+            const month = document.getElementById('sel-month').value;
+
+            const url = `${API_BASE}/commissionManage.php?endpoint=download_commission_summary`;
+            fetch(url, {
+                method: "POST",
+                body: JSON.stringify({
+                    year: year, // Replace with your actual variable or string
+                    month: month // Replace with your actual variable or string
+                }),
+                credentials: "include"
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
+                return response.json(); // Parse JSON response from PHP
+            })
+            .then(data => {
+                // SUCCESS: Executed when the fetch completely finishes                    
+                // Show the download link or success message
+                if (data.success) {
+                    // console.log(`${API_BASE}/download-blacklist.php?file=${data.response}`);
+                    window.location.href = `${API_BASE}/download-blacklist.php?file=${data.response}`;
+                    alert("Download Complete");
+                }
+                else {
+                    if ( data.response.error_code == 2) {
+                        document.getElementById("expire-container").style.display = "block";
+                        //access token expire;
+                        setTimeout(function(){
+                            document.getElementById("expire-container").style.display = "none";
+                            window.location.href="/ccnb2/login?msg=Access token expired";
+                        }, 3000);
+                    }
+                    alert("Download failed: "  + data.response.error_description);
+
+                }
+            })
+            .catch(error => {
+                // ERROR: Executed if the network fails or PHP returns an error
+                console.error("Fetch failed:", error);
+                alert("Fetch failed:", error);
+            })
+            .finally( () => {
+                downloadCommissionSummary.innerHTML = "Download Commission Summary";
+                downloadCommissionSummary.disabled = false;
+            });
+
+        });
+
+
+        const btnDownloadTeamMember = document.getElementById('btn-download-team-member');
+        btnDownloadTeamMember.addEventListener('click', async(e) => {
+            // download_team_member
+            btnDownloadTeamMember.innerHTML = "Downloading Team Member...";
+            btnDownloadTeamMember.disabled = true;
+            const year = document.getElementById('sel-year').value;
+            const month = document.getElementById('sel-month').value;
+
+            const url = `${API_BASE}/commissionManage.php?endpoint=download_team_member`;
+            fetch(url, {
+                method: "POST",
+                body: JSON.stringify({
+                    year: year, // Replace with your actual variable or string
+                    month: month // Replace with your actual variable or string
+                }),
+                credentials: "include"
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
+                return response.json(); // Parse JSON response from PHP
+            })
+            .then(data => {
+                // SUCCESS: Executed when the fetch completely finishes                    
+                // Show the download link or success message
+                if (data.success) {
+                    // console.log(`${API_BASE}/download-blacklist.php?file=${data.response}`);
+                    window.location.href = `${API_BASE}/download-blacklist.php?file=${data.response}`;
+                    alert("Download Complete");
+                }
+                else {
+                    if ( data.response.error_code == 2) {
+                        document.getElementById("expire-container").style.display = "block";
+                        //access token expire;
+                        setTimeout(function(){
+                            document.getElementById("expire-container").style.display = "none";
+                            window.location.href="/ccnb2/login?msg=Access token expired";
+                        }, 3000);
+                    }
+                    alert("Download failed: "  + data.response.error_description);
+
+                }
             })
 
-        const downloadCommssionSummary = document.getElementById("download-commission-summary");
-        downloadCommssionSummary.addEventListener('click', (e) => {
-            const commissionSummaryTableContainer = document.getElementById('commission-summary-table-container');  
-            commissionSummaryTableContainer.classList.remove("d-none");
+            .catch(error => {
+                // ERROR: Executed if the network fails or PHP returns an error
+                console.error("Fetch failed:", error);
+                alert("Fetch failed:", error);
+            })
+            .finally( () => {
+                btnDownloadTeamMember.innerHTML = "Download Team Member";
+                btnDownloadTeamMember.disabled = false;
+            });
 
-            downloadCommssionSummaryTable();
-        });
+        })
+
 
     },500);
 

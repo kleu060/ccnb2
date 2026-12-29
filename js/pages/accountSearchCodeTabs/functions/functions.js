@@ -202,7 +202,7 @@ function updateAccountData(account) {
             acc_status_date: account.acc_status_date,
             big: account.big,
             bill_cycle: account.bill_cycle,
-            billable: account.billable == 0 ? "Billable" : "Unbillable",
+            billable: account.billable == 0 ? "Billable" : account.billable == 1 ? "Unbillable" : "Unknown",
             blacklist_status: account.blacklist_status,
             call_agent: account.call_agent,
             campaign: account.campaign,

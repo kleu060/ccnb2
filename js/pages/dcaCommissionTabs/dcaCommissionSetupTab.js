@@ -38,37 +38,62 @@ export async function renderDcaCommissionSetupTab() {
         dcaCommissionSetupTable.addEventListener("click", async(e) => {
 
             const btnChangeStatus = e.target.closest('.btn-change-status-dca-commission');
-            if ( btnChangeStatus ) {
-                const status = btnChangeStatus.parentElement.parentElement.querySelector('.sel-dca-commission-status').value;
-                const version_id = btnChangeStatus.dataset.dcaProfileId;
+            if(btnChangeStatus) {
+                const statusLabel = btnChangeStatus.parentElement.parentElement.querySelector('.status-label');
+                const changeStatusContainer = btnChangeStatus.parentElement.parentElement.querySelector('.change-status-container');
+
+                statusLabel.classList.add('d-none');
+                changeStatusContainer.classList.remove('d-none');
+            }
+
+            const btnConfirmChangeStatus = e.target.closest('.confirm-change-status');
+            if ( btnConfirmChangeStatus ) {
+                const status = btnConfirmChangeStatus.parentElement.parentElement.querySelector('.sel-dca-commission-status').value;
+                const versionId = btnConfirmChangeStatus.dataset.dcaVersionId;
 
                 const body = {
-                    version_id,
+                    versionId,
                     status
                 };
 
                 console.log(body);
                 
-                const url = `${API_BASE}/commissionManage.php?endpoint=change_int_comm_version_status`;
+                const url = `${API_BASE}/dcaCommission.php?endpoint=change_dca_comm_version_status`;
                 try {
                     const result  = await fetchAPI(url, body);
                     if (result.success == true ) {
                         const response = JSON.parse(result.response);
                         if ( response.error_code == 0 ) {
-                            document.getElementById('change-status-message').innerHTML = "Internal commission status updated successfully";
+                            document.getElementById('change-status-message').innerHTML = "DCA commission status updated successfully";
                             await loadDcaCommissionSetupTable();
                         }
                         else {
-                                document.getElementById('change-status-message').innerHTML = "Internal commission status update failed: " + response.error_description;
+                                document.getElementById('change-status-message').innerHTML = "DCA commission status update failed: " + response.error_description;
                         }
                     }
                     else {
-                            document.getElementById('change-status-message').innerHTML = "Internal commission status update failed: Server Error";
+                            document.getElementById('change-status-message').innerHTML = "DCA commission status update failed: Server Error";
                     }
                 }
                 catch (error) {
-                    document.getElementById('change-status-message').innerHTML = "Internal commission status update failed: Server error " + error;
+                    document.getElementById('change-status-message').innerHTML = "DCA commission status update failed: Server error " + error;
                 }
+            }
+
+            const btnView = e.target.closest('.btn-view-dca-commission');
+            if ( btnView ) {
+                await loadEditComissionTable(btnView.dataset.dcaProfileId);
+                document.getElementById('commission_id').innerHTML = btnView.dataset.dcaProfileId;
+                document.getElementById('commission_version_name').value = btnView.dataset.dcaVersionName;
+                document.getElementById('commission_remark').value = btnView.dataset.dcaRemark;
+
+                document.getElementById('edit-commission-modal').querySelectorAll('input, textarea').forEach(el => {
+                    el.setAttribute('disabled', '');
+                });
+                document.getElementById('save-commission-btn').style.display = 'none';
+
+                editCommissionModal.show();
+
             }
 
             const btnEdit = e.target.closest('.btn-edit-dca-commission');
@@ -128,16 +153,16 @@ export async function renderDcaCommissionSetupTab() {
                                 const urlCommRateResponse = JSON.parse(urlCommRateResult.response);
     
                                 if ( urlCommRateResponse.error_code == 0 ){
-                                    document.getElementById("edit-commission-error-message").innerHTML = "Internal commission updated successfully";
+                                    document.getElementById("edit-commission-error-message").innerHTML = "DCA commission updated successfully";
     
                                     await loadDcaCommissionSetupTable();
                                 }
                                 else {
-                                    document.getElementById("edit-commission-error-message").innerHTML = "Internal commission updated failed: " + urlCommRateResponse.error_description;
+                                    document.getElementById("edit-commission-error-message").innerHTML = "DCA commission updated failed: " + urlCommRateResponse.error_description;
                                 }
                             }
                             else {
-                                document.getElementById("edit-commission-error-message").innerHTML = "Internal commission updated failed: server error";
+                                document.getElementById("edit-commission-error-message").innerHTML = "DCA commission updated failed: server error";
                             }
                         
                         }

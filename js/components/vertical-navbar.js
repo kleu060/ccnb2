@@ -76,7 +76,7 @@ export async function renderVerticalNavBar() {
         ` : '';
 
         html += allowedPages.includes("6008") ? `
-            <li id="menu-item-dca-agency" class="menu-item pending">
+            <li id="menu-item-dca-agency" class="menu-item">
                 <a href="dca-agency">
                     <span class="icon icon-dca-agency bg-white"></span>DCA Agency
                 </a>

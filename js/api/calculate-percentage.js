@@ -8,91 +8,58 @@ export function calcuatePercentInputListener(tableElementSelector, inputClassNam
     tableEl.addEventListener('input', function (e) {
         if (e.target && e.target.classList.contains(inputClassName)) {
             let input = e.target;
-            let newValue = input.value || "0";
             let tr = input.closest('tr');
-            
-            let activeTable = new DataTable.Api(tableEl); 
+            let activeTable = new DataTable.Api(tableEl);
             let row = activeTable.row(tr);
             let rowData = row.data();
-            
-            if (!rowData) {
-                let currentIndex = Array.from(tableEl.querySelectorAll('tbody tr')).indexOf(tr);
-                row = activeTable.row(currentIndex);
-                rowData = row.data();
+
+            if (rowData) {
+                rowData.weight = input.value || "0";
             }
 
-            if (!rowData) return;
-            
-            // FIX: Save ONLY the clean raw value to the cache instead of an HTML input string
-            rowData.weight = newValue; 
-            
-            // Invalidate the row cache without destroying focus
-            // row.data(rowData).invalidate(); 
-            
-            recalculateEstimateCounts(inputColumn, percentColumn, tr.rowIndex, input.selectionStart, activeTable);
+            recalculateEstimateCounts(inputColumn, percentColumn, activeTable, inputClassName);
         }
     });
-    
-    tableEl.dataset.listenerAttached = "true"; 
+
+    tableEl.dataset.listenerAttached = "true";
 }
 
-
-// Helper calculation engine that handles weights and updates estimate counts
-export function recalculateEstimateCounts(inputColumn, percentColumn, activeRowIndex, cursorPosition, table, inputClassName = 'input-weight') {
-    console.log("recalculateEstimateCounts");
-    let api = table;
+export function recalculateEstimateCounts(inputColumn, percentColumn, api, inputClassName = 'input-weight') {
     let totalWeight = 0;
 
-    // Helper to extract numeric value whether it is a raw number or an input HTML string
-    function getNumericWeight(cellData) {
-        if (typeof cellData === 'string' && cellData.includes('<input')) {
-            let tempDiv = document.createElement('div');
-            tempDiv.innerHTML = cellData;
-            let input = tempDiv.querySelector('input');
-            // Try input.value first (live user state) then fallback to value attribute
-            let val = input ? parseFloat(input.value || input.getAttribute('value')) : 0;
-            return isNaN(val) ? 0 : val;
-        }
-        // Fallback for raw numbers/strings during the initial render phase
-        let rawVal = parseFloat(cellData);
-        return isNaN(rawVal) ? 0 : rawVal;
-    }
-
-    // Step 1: Calculate aggregate weight total dynamically
-    api.column(inputColumn).data().each(function (cellData) {
-        totalWeight += getNumericWeight(cellData);
+    // Step 1: Read live values directly from the DOM <input> elements across all rows
+    api.rows().every(function () {
+        let rowNode = this.node();
+        let inputEl = rowNode ? rowNode.querySelector(`.${inputClassName}`) : null;
+        let val = inputEl ? parseFloat(inputEl.value) : 0;
+        totalWeight += isNaN(val) ? 0 : val;
     });
 
-    console.log("Total Weight:", totalWeight);
-
-    // Step 2: Scale estimate counts and invalidate cache data rows
+    // Step 2: Calculate percentages and update the DOM and DataTables cache
     api.rows().every(function (rowIndex) {
-        let rowData = this.data();
-        let weight = getNumericWeight(rowData.weight);
-        
+        let rowNode = this.node();
+        let inputEl = rowNode ? rowNode.querySelector(`.${inputClassName}`) : null;
+        let weight = inputEl ? parseFloat(inputEl.value) : 0;
+        weight = isNaN(weight) ? 0 : weight;
+
         let percentage = totalWeight > 0 ? ((weight / totalWeight) * 100).toFixed(0) + '%' : '0%';
-        
-        console.log(percentage);
-        rowData.estimate_count = percentage;
-        
-        // Use invalidate() + data() to save without instantly clearing DOM cursor focus cycles
-        // this.data(rowData).invalidate();
-        api.cell(rowIndex, percentColumn).data(percentage);
+
+        // Update internal cache
+        let rowData = this.data();
+        if (rowData) {
+            rowData.estimate_count = percentage;
+        }
+
+        // Update visible cell directly without redrawing the table (preserves input focus)
+        let percentCellNode = api.cell(rowIndex, percentColumn).node();
+        if (percentCellNode) {
+            percentCellNode.textContent = percentage;
+        }
     });
 
-    // Step 3: Redraw table view display structures non-destructively 
-    // table.draw(false);
-
-    // Step 4: Re-target input DOM nodes to preserve cursor typing focus smoothly
-    if (activeRowIndex !== undefined && activeRowIndex !== null) {
-        // Targets rows safely inside tbody to avoid counting standard headers/footers
-        let targetInput = document.querySelector(`#dca-dispatch-table tbody tr:nth-child(${activeRowIndex}) .${inputClassName}`);
-        if (targetInput) {
-            targetInput.focus();
-            // Wrap in a micro-task loop to bypass rendering race conditions completely
-            setTimeout(() => {
-                targetInput.setSelectionRange(cursorPosition, cursorPosition);
-            }, 0);
-        }
+    // Step 3: Update the footer cell directly
+    let footerCell = api.column(inputColumn).footer();
+    if (footerCell) {
+        footerCell.textContent = totalWeight;
     }
 }

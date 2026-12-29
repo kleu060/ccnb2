@@ -57,7 +57,7 @@ export async function renderAccountHierarchyTab() {
                 await renderAccountHierarchyTable(acc_id);
             });
 
-        }, 500);
+        }, 1000);
 
     return html;
 

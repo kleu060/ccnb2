@@ -156,7 +156,7 @@ export async function CustomerSearch() {
                         const idTypeObj = Object.values(customerIdTypeMapping).find(s => s.ID === Number(response.customer.id_type));
                         const idTypeDisplay = idTypeObj ? idTypeObj.DISPLAY : (response.customer.id_type ?? "0");
 
-                        document.getElementById('customer_name').innerHTML = response.customer.customer_name;
+                        document.getElementById('customer_name').innerHTML = response.customer.customer_name ?? "Name Unknown";
                         document.getElementById('customer_identity_number').innerHTML = response.customer.id_number ? "(" + response.customer.id_number + ")" : "";
                         document.getElementById('customer_id_number').innerHTML = response.customer.id_number ? response.customer.id_number : "Not decrpyted"; 
                         document.getElementById('customer_id_type').innerHTML = idTypeDisplay;

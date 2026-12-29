@@ -133,7 +133,7 @@ switch ($endpoint) {
         $status = $input['status'] ?? '';
         $overdue_days = $input['overdue_days'] ?? '';
         $validity = $input['validity'] ?? '';
-        $callgroup = $input['callgroup'] ?? '';
+        $dca_group_type = $input['dca_group_type'] ?? '';
         $type = $input['type'] ?? '';
         $remark = $input['remark'] ?? '';
 
@@ -143,7 +143,7 @@ switch ($endpoint) {
             "status" => $status,
             "overdue_days" => $overdue_days,
             "validity" => $validity,
-            "callgroup" => $callgroup,
+            "dca_group_type" => $dca_group_type,
             "type" => $type,
             "remark" => $remark,
         ];
@@ -580,13 +580,14 @@ switch ($endpoint) {
         echo $client->get("/dunningcampaign/nod_dispatch_manage.php", $token, $data, false);
         break;
     
-    case "download_nod_account_list";   // Page 605
+    case "download_nod_account_list";   // Page 605 , Download NOD account list
         $input = json_decode(file_get_contents('php://input'), true);
         $data = [
             "action" => "init",       // init, getcontent
+            "type" => "nod_account"
         ];
 
-        $response =json_decode($client->get("/dunningcampaign/nod_account_download.php", $token, $data), true);
+        $response =json_decode($client->get("/dunningcampaign/download.php", $token, $data), true);
         if ($response["success"] == 1 ){
             $responseArray = json_decode($response["response"], true);
 
@@ -600,7 +601,7 @@ switch ($endpoint) {
             $MAX_TIMEOUT = 10;
             $count = 0;
             while ($errCode == 5 && $count < $MAX_TIMEOUT) {
-                $excelFileDownloadResponse = json_decode($client->get("/dunningcampaign/nod_account_download.php", $token, $dataContent), true);
+                $excelFileDownloadResponse = json_decode($client->get("/dunningcampaign/download.php", $token, $dataContent), true);
                 $excelFileDownloadResponseArray = json_decode($excelFileDownloadResponse["response"], true);
                 $errCode = $excelFileDownloadResponseArray["error_code"];
                 sleep(5);

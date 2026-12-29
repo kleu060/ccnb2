@@ -10,97 +10,125 @@ $client = new ProxyClient();
 
 
 switch ($endpoint) {
-    case "list_dca_batch";
+    case "list_dca_schedule";
         // $input = json_decode(file_get_contents('php://input'), true);
         $data = [
-            "action" => "list_batch",
+            "action" => "list_schedule",
         ];
         echo $client->get("/dunningcampaign/dca_dispatch_manage.php", $token, $data, true);
+        break;
+
+    case "dca_schedule_download";        //page 602 dca schedule download
+        $input = json_decode(file_get_contents('php://input'), true);
+
+        $data = [
+            "action" => "init",
+            "type" => "dca_schedule",
+            "schedule_id" => $input["scheduleId"],
+            
+        ];
+
+        $filename = "dca_schedule_download_".$input["scheduleId"]."_".date("YmdHis")."_".rand(1000, 9999).".xlsx";
+        $response = $client->downloadFile("/dunningcampaign/download.php", $token, $data , $filename, "dca_schedule_download_".$input["scheduleId"]);
+        
+        echo json_encode($response);
         break;
 
     case "show_assigned_dca_for_batch";
-        // $input = json_decode(file_get_contents('php://input'), true);
+        $input = json_decode(file_get_contents('php://input'), true);
         $data = [
-            "batch_id" => $input["batchId"],
-            "action" => "list_batch",
+            "schedule_id" => $input["scheduleId"],
+            "action" => "show_assigned_dca",
         ];
 
         echo $client->get("/dunningcampaign/dca_dispatch_manage.php", $token, $data, true);
         break;
 
-    case "dca_batch_download";
+    case "dca_batch_download";      // Page 608
 
         $input = json_decode(file_get_contents('php://input'), true);
         $data = [
             "action" => "init",
             "batch_id" => $input["batchId"],
+            "type" => "dca_batch"
         ];
 
-        $initResultJson = $client->get("/dunningcampaign/dca_batch_download.php", $token, $data, true);
-        $initResult = json_decode($initResultJson, true);
-        if ($initResult["success"] == 1 ){
-            $initResponseArray = json_decode($initResult["response"], true);
-            
-            $id = $initResponseArray["id"];
-            $fileData = [
-                "action" => "getcontent",
-                "id" => $id,
-                
-            ];
-            $count = 0;
-            $errCode = 5;
-            $fileDownloadResponse = null;
-            $MAX_TIMEOUT = 10;
-            while ($errCode == 5 && $count < $MAX_TIMEOUT) {
-                $fileDownloadResponse = json_decode($client->get("/dunningcampaign/dca_batch_download.php", $token, $fileData), true);
-                $fileDownloadResponseArray = json_decode($fileDownloadResponse["response"], true);
-                $errCode = $fileDownloadResponseArray["error_code"];
-                sleep(5);
-
-                $count ++;
-            }
-
-            if ( $count >= $MAX_TIMEOUT ){
-                $return = [
-                    "success" => false,
-                    "response" => [
-                        "error_description" => "Download file timeout"
-                    ]   
-                ];
-                echo json_encode($return);
-                return;
-            }
-
-            if ( $fileDownloadResponse["success"] == 1 ) {
-                $fileDownloadResponseArray = json_decode($fileDownloadResponse["response"], true);
-
-                $filename = "dca_batch_".$id."_".date("YmdHis").".xlsx";
-
-                $excelFileName = sys_get_temp_dir()."/". $filename;
-                $result = file_put_contents($excelFileName, base64_decode($fileDownloadResponseArray["filecontent"]));
-                if ($result !== false ) {
-                    $return = [
-                        "success" => true,
-                        "response" => $filename
-                    ];
-                    echo json_encode($return);
-                    return;
-                }
-
-            }
-
-        }
+        $filename = "dca_batch_download_".$input["batchId"]."_".date("YmdHis")."_".rand(1000, 9999).".xlsx";
+        $response = $client->downloadFile("/dunningcampaign/download.php", $token, $data , $filename, "dca_batch_download_".$input["batchId"]);
+        
+        echo json_encode($response);
         break;
 
-    case "list_dca_agency_batch";
+    case "list_dca_batch";  // page 608
         // $input = json_decode(file_get_contents('php://input'), true);
         $data = [
-            "action" => "list_dca_batch",
+            "action" => "list_dca_dispatch_batch"
         ];
         echo $client->get("/dunningcampaign/dca_dispatch_manage.php", $token, $data, true);
         break;
 
+    case "start_manual_dispatch";
+        $input = json_decode(file_get_contents('php://input'), true);
+        $data = [
+            "action" => "start_dispatch",
+            "campaign_id" => $input['campaignId'],
+        ];
+        echo $client->get("/dunningcampaign/dca_dispatch_manage.php", $token, $data, true);
+        break;
+
+    case "submit_manual_dispatch";
+        $input = json_decode(file_get_contents('php://input'), true);
+        $data = [
+            "action" => "submit_dispatch",
+            "campaign_id" => $input["campaign_id"],
+            "dca_list" => json_encode($input["dca_list"]),
+        ];
+        echo $client->post("/dunningcampaign/dca_dispatch_manage.php", $token, $data, true);
+        break;
+
+    case "upload_disposition_code";
+        // read file binary and base64 encode it
+
+        $tmpPath = $_FILES['file']['tmp_name'];
+        $originalName = $_FILES['file']['name'] ?? 'upload.bin';
+        $mime = $_FILES['file']['type'] ?? 'application/octet-stream';
+        $size = $_FILES['file']['size'] ?? 0;
+
+        $binary = file_get_contents($tmpPath);
+        if ($binary === false) {
+            http_response_code(500);
+            echo json_encode(['error' => 'Failed to read uploaded file']);
+            break;
+        }
+
+        $base64 = base64_encode($binary);
+
+        
+        $data = [
+            "filecontent" => $base64,
+            "filename" => $originalName
+        ];
+        echo $client->post("/dunningcampaign/disposition_code_upload.php", $token, $data);
+        break;
+
+    case "view_ptp_info";
+        $input = json_decode(file_get_contents('php://input'), true);
+        $data = [
+            "action" => "view_ptp_info",
+            "acc_code" => $input['accCode'],
+        ];
+        echo $client->get("/dunningcampaign/dca_dispatch_manage.php", $token, $data, true);
+        break;
     
+    case "update_ptp_info";
+        $input = json_decode(file_get_contents('php://input'), true);
+        $data = [
+            "action" => "update_ptp_info",
+            "acc_code" => $input['accCode'],
+            "ptp_date" => $input['ptpDate'],
+        ];
+        echo $client->get("/dunningcampaign/dca_dispatch_manage.php", $token, $data, true);
+        break;
     default:
         http_response_code(404);
         echo json_encode([

@@ -1,3 +1,5 @@
+// page 608 - DCA Agency
+
 // main.js or account-code-search.js
 import { renderCampaignListTab } from "./dcaAgencyTabs/campaignListTab.js";
 import { renderDownloadTab } from "./dcaAgencyTabs/downloadTab.js";
@@ -11,10 +13,10 @@ export async function DcaAgencyMain() {
 
     // Render all tabs
     const campaignListHtml = await renderCampaignListTab();
-    const downloadHtml = await renderDownloadTab();
-    const uploadDispositionHtml = await renderUploadDispositionTab();
+    // const downloadHtml = await renderDownloadTab();
+    // const uploadDispositionHtml = await renderUploadDispositionTab();
 
-    return `
+    const html =  `
         <section class="container-fluid debtor-information">
             <!-- Tabs Navigation -->
             <div class="row mb-3">
@@ -22,7 +24,7 @@ export async function DcaAgencyMain() {
                     <ul class="nav nav-tabs" id="myTab" role="tablist">
 
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link active" id="btn-campaign-list-tab" data-bs-toggle="tab" data-bs-target="#campaign-list-tab" type="button" role="tab" aria-controls="campaign-list-tab" aria-selected="false">Camapign List</button>
+                            <button class="nav-link active" id="btn-campaign-list-tab" data-bs-toggle="tab" data-bs-target="#campaign-list-tab" type="button" role="tab" aria-controls="campaign-list-tab" aria-selected="false">Campaign List</button>
                         </li>
 
                     </ul>
@@ -32,10 +34,13 @@ export async function DcaAgencyMain() {
             <!-- Tab Content Containers -->
             <div class="tab-content" id="AccountTabContent">
                 ${campaignListHtml}
-                ${downloadHtml}
-                ${uploadDispositionHtml}
+
 
             </div>
         </section>
     `;
+
+
+
+    return html;
 }

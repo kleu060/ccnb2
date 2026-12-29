@@ -93,8 +93,7 @@ export async function rendorAgentUpdateSection() {
                                     >
                                         Add
                                     </button>
-                                    Cust ID
-                                    <span class="fs-l fw-bold" x-text="account.cust_id"></span>
+
                                 </div>
                                 <div class="error-message" id="add-contact-error-message"></div>
                             </form>

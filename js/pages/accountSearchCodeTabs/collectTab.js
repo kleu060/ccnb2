@@ -83,13 +83,13 @@ export async function renderCollectTab() {
 
             agentUpdateTabaccountEnquiryAccCodeForm.addEventListener("submit", async (e)=>{
                 e.preventDefault();
-                agentUpdateTabselectAccountCodeSubInfo.tomselect.clear();
+                agentUpdateTabselectAccountCodeSubInfo.tomselect.clear(true);
                 accCodeFormSubmit(tab);
             });
 
             agentUpdateTabaccountEnquiryAccIdForm.addEventListener("submit", async (e)=>{
                 e.preventDefault();
-                agentUpdateTabselectAccountCodeSubInfo.tomselect.clear();
+                agentUpdateTabselectAccountCodeSubInfo.tomselect.clear(true);
                 accIdFormSubmit(tab);
             });
 

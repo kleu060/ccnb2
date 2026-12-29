@@ -75,13 +75,14 @@ const columnsConfig = {
         
         {
             title: "Action",
-            data: "id", // 1. Map this directly to your unique row ID property (e.g., dca_id)
+            data: "agent_id", // 1. Map this directly to your unique row ID property (e.g., dca_id)
             render: function(data, type, row) {
-                return `<button class="btn btn-primary text-nowrap btn-edit-dca-profile" data-dca-profile-id="${data}">Download ACCT List</button>`;
+                return `<button class="btn btn-primary text-nowrap btn-downlad-acct-list" data-agent-id="${data}">Download ACCT List</button>`;
             }
         },
 
-        { title: "Agent Name", data: "agent_name" },
+        { title: "Agent ID", data: "agent_id" },
+        { title: "Agent Handle", data: "agent_name" },
         { title: "Plan", data: "plan" },
         { title: "Case Count", data: "case_count" },
         { title: "Target Amount", data: "target_amount" },
@@ -202,14 +203,6 @@ const columnsConfig = {
     ],
 
     commissionManageTeamBonus: [
-        {
-            title: "Action",
-            data: "callgroup_id", // 1. Map this directly to your unique row ID property (e.g., dca_id)
-            render: function(data, type, row) {
-                return `<button class="btn btn-primary text-nowrap btn-edit-dca-profile" data-dca-profile-id="${data}">Download ACCT List</button>`;
-            }
-        },
-
         { 
             title: "Group", 
             data: "callgroup_id",
@@ -353,7 +346,7 @@ const commissionMockData = {
         { title: "Agent ID", data: "agent_name" },
         { title: "Plan", data: "plan" },
         { title: "Case Count", data: "case_count" },
-        { title: "Collect Amount", data: "collect_amount" },
+        { title: "Collect Amount", data: "target_amount" },
         { title: "Collect include reversal day 1", data: "collect_include_rev_day_1" },
         { title: "Commission Day 1", data: "commission_1" },
         { title: "Collect include reversal day 7", data: "collect_include_rev_day_7" },
@@ -572,7 +565,7 @@ export async function loadCommissionEditComissionTable(version_id) {
         type
     };
     const commissionJson  = await fetchAPI(url2, body);
-    commissionInternalBucketMapping  = commissionJson.Internal.Bucket;
+    commissionInternalBucketMapping  = commissionJson.Bucket;
     commissionInternalBracketMapping  = commissionJson.Internal.Bracket;
 
     const data = await getComissionEditCommissionData(version_id);
@@ -620,36 +613,10 @@ export async function loadCommissionEditExtraComissionTable(extraCommissionId) {
         type
     };
     const commissionJson  = await fetchAPI(url2, body);
-    commissionInternalBucketMapping  = commissionJson.Internal.Bucket;
+    commissionInternalBucketMapping  = commissionJson.Bucket;
     commissionInternalBracketMapping  = commissionJson.Internal.Bracket;
 
     renderTable("edit-extra-commission-table", columnsConfig["editCommission"] , data, false);
-}
-
-
-async function getComissionEditExtraCommissionData() {
-    await new Promise(resolve => setTimeout(resolve, 200)); // simulate API
-    return commissionMockData["downloadCommissionSummary"] || [];
-}
-
-let downloadCommissionSummaryTable = null;
-export async function downloadCommssionSummaryTable() {
-    const data = await getComissionEditExtraCommissionData();
-
-    if (downloadCommissionSummaryTable) {
-        downloadCommissionSummaryTable.destroy();
-        document.querySelector("#commission-summary-table tbody").innerHTML = "";
-        // document.querySelector("#user-management-table-header").innerHTML = "";
-    }
-
-    downloadCommissionSummaryTable = new DataTable("#commission-summary-table", {
-        data: data,
-        columns: columnsConfig["download_commission_summary"],
-        searching: false,
-        stateSave: true,
-        order: [] // FIXED: Disables the initial default sort
-
-    });
 }
 
 async function getCommissionManageTeamBonusData(year, month) {
@@ -670,6 +637,14 @@ async function getCommissionManageTeamBonusData(year, month) {
 }
 
 export async function loadCommissionManageTeamBonusTable(year, month) {
+    let type = "Dunning";
+    let body = {
+        type
+    };
+    const url2 = `${API_BASE}/getMapping.php`;
+    const dunningJson  = await fetchAPI(url2, body);
+    dunningCallGroupMapping  = dunningJson.CallGroup;
+
     const data = await getCommissionManageTeamBonusData(year, month);
     renderTable("commission-manage-team-bonus-table", columnsConfig["commissionManageTeamBonus"] , data, false);
 }

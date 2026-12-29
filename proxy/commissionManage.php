@@ -141,7 +141,113 @@ switch ($endpoint) {
             "month" => $month
         ];
         echo $client->post("/commission/commission_manage.php", $token, $data);
-        break;             
+        break;       
+    
+    case "download_account_list_for_agent";
+        $input = json_decode(file_get_contents('php://input'), true);
+
+        $data = [
+            "action" => "init",
+            "type" => "802acclist",
+            "agent_id" => $input["agentId"],
+            
+        ];
+        $filename = "account_list_for_agent_".$input["agentId"]."_".date("YmdHis")."_".rand(1000, 9999).".xlsx";
+        $response = $client->downloadFile("/commission/download.php", $token, $data , $filename, "802acclist_".$input["agentId"]);
+        echo json_encode($response);
+        break;
+
+    case "download_commission_summary";
+        $input = json_decode(file_get_contents('php://input'), true);
+
+        $data = [
+            "action" => "init",
+            "type" => "802commission_summary",
+            "year" => $input["year"],
+            "month" => $input["month"],
+            
+        ];
+        $filename = "commission_summary_".$input["year"]."_".$input["month"]."_".date("YmdHis")."_".rand(1000, 9999).".xlsx";
+        $response = $client->downloadFile("/commission/download.php", $token, $data , $filename, "802commission_summary");
+        echo json_encode($response);
+
+        break;
+    case "download_team_member"; // page 802
+        $input = json_decode(file_get_contents('php://input'), true);
+
+        $data = [
+            "action" => "init",
+            "type" => "802team_member",
+            "year" => $input["year"],
+            "month" => $input["month"],
+            
+        ];
+        $filename = "team_member_".$input["year"]."_".$input["month"]."_".date("YmdHis")."_".rand(1000, 9999).".xlsx";
+        $response = $client->downloadFile("/commission/download.php", $token, $data , $filename, "802TeamMember");
+        echo json_encode($response);
+
+        // $response =json_decode($client->get("/commission/download.php", $token, $data), true);
+        // if ($response["success"] == 1 ){
+        //     $responseArray = json_decode($response["response"], true);
+
+        //     $id = $responseArray["id"];
+        //     $dataContent = [
+        //         "action" => "getcontent",       // init, getcontent
+        //         "id" => $id,
+        //     ];
+        //     $errCode = 5;      
+        //     $excelFileDownloadResponse = null;
+        //     $MAX_TIMEOUT = 10;
+        //     $count = 0;
+        //     while ($errCode == 5 && $count < $MAX_TIMEOUT) {
+        //         $excelFileDownloadResponse = json_decode($client->get("/commission/download.php", $token, $dataContent), true);
+        //         $excelFileDownloadResponseArray = json_decode($excelFileDownloadResponse["response"], true);
+        //         $errCode = $excelFileDownloadResponseArray["error_code"];
+        //         sleep(5);
+
+        //         $count ++;
+
+        //     }
+
+        //     if ( $count >= $MAX_TIMEOUT ){
+        //         $return = [
+        //             "success" => false,
+        //             "response" => [
+        //                 "error_description" => "Download file timeout"
+        //             ]   
+        //         ];
+
+        //         echo json_encode($return); 
+        //         return;
+        //     }
+
+        //     if ( $excelFileDownloadResponse["success"] == 1 ) {
+        //         $excelFileDownloadReponseArray = json_decode($excelFileDownloadResponse["response"], true);
+
+        //         // $dir = "files";
+        //         // $dir = "/tmp/";
+                
+        //         $filename = "team_member_".$input["year"]."_".$input["month"]."_".date("YmdHis")."_".rand(1000, 9999).".xlsx";
+        //         $excelFileName = sys_get_temp_dir()."/". $filename;
+        //         $result = file_put_contents($excelFileName, base64_decode($excelFileDownloadReponseArray["filecontent"]));
+        //         if ($result !== false ) {
+        //             $return = [
+        //                 "success" => true,
+        //                 "response" => $filename
+        //             ];
+        //             echo json_encode($return);
+        //             $_SESSION["nod_account_list"] = $filename;
+        //             return;
+        //         }
+        //     }
+        // }
+        // $responseArray = json_decode($response["response"], true);
+        // $return = [
+        //     "success" => false,
+        //     "response" => $responseArray
+        // ];
+        // echo json_encode($return); 
+
         break;
     case "list_team_bonus_table";
         $data = [

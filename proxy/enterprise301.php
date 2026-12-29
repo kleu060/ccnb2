@@ -24,10 +24,11 @@ switch ($endpoint) {
         $input = json_decode(file_get_contents('php://input'), true);
         $data = [
             "action" => "init",
+            "type" => "301acc",
             "brn" => trim($input["brn"])
         ];
 
-        $initResultJson =  $client->get("/enterprise/enterprise301_acc_download.php", $token, $data, true);
+        $initResultJson =  $client->get("/enterprise/download.php", $token, $data, true);
         $initResult = json_decode($initResultJson, true);
         if ($initResult["success"] == 1 ){
             $initResponseArray = json_decode($initResult["response"], true);
@@ -96,7 +97,7 @@ switch ($endpoint) {
         $input = json_decode(file_get_contents('php://input'), true);
         $data = [
             "action" => "302acchierarchy",
-            "acc_id" => $input["accId"],
+            "acc_id" => $input["acc_id"],
         ];
         echo $client->get("/enterprise/search.php", $token, $data, true);
         break;
@@ -237,67 +238,34 @@ switch ($endpoint) {
         echo $client->post("/enterprise/update.php", $token, $data, true);
         break;
 
-    case "download_enterprise_distribution_list";
+    case "download_enterprise_distribution_list"; // Page 303
 
         $input = json_decode(file_get_contents('php://input'), true);
         $data = [
             "action" => "init",
+            "type" => "303dist"
         ];
 
-        $initResultJson = $client->get("/enterprise/enterprise303_dist_download.php", $token, $data, true);
-        $initResult = json_decode($initResultJson, true);
-        if ($initResult["success"] == 1 ){
-            $initResponseArray = json_decode($initResult["response"], true);
-            
-            $id = $initResponseArray["id"];
-            $fileData = [
-                "action" => "getcontent",
-                "id" => $id,
-                
-            ];
-            $count = 0;
-            $errCode = 5;
-            $fileDownloadResponse = null;
-            $MAX_TIMEOUT = 10;
-            while ($errCode == 5 && $count < $MAX_TIMEOUT) {
-                $fileDownloadResponse = json_decode($client->get("/enterprise/enterprise303_dist_download.php", $token, $fileData), true);
-                $fileDownloadResponseArray = json_decode($fileDownloadResponse["response"], true);
-                $errCode = $fileDownloadResponseArray["error_code"];
-                sleep(5);
+        $filename = "enterprise_distribution_list_".date("YmdHis")."_".rand(1000, 9999).".xlsx";
+        $response = $client->downloadFile("/enterprise/download.php", $token, $data , $filename, "enterprise_distribution_list_".$input["batchId"]);
+        
+        echo json_encode($response);
 
-                $count ++;
-            }
+        return;
 
-            if ( $count >= $MAX_TIMEOUT ){
-                $return = [
-                    "success" => false,
-                    "response" => [
-                        "error_description" => "Download file timeout"
-                    ]   
-                ];
-                echo json_encode($return);
-                return;
-            }
+    case "download_enterprise_brn_list"; // Page 303
 
-            if ( $fileDownloadResponse["success"] == 1 ) {
-                $fileDownloadResponseArray = json_decode($fileDownloadResponse["response"], true);
+        $input = json_decode(file_get_contents('php://input'), true);
+        $data = [
+            "action" => "init",
+            "type" => "303brn"
+        ];
 
-                $filename = "dca_batch_".$id."_".date("YmdHis").".xlsx";
+        $filename = "download_enterprise_brn_list_".date("YmdHis")."_".rand(1000, 9999).".xlsx";
+        $response = $client->downloadFile("/enterprise/download.php", $token, $data , $filename, "download_enterprise_brn_list_".$input["batchId"]);
+        
+        echo json_encode($response);
 
-                $excelFileName = sys_get_temp_dir()."/". $filename;
-                $result = file_put_contents($excelFileName, base64_decode($fileDownloadResponseArray["filecontent"]));
-                if ($result !== false ) {
-                    $return = [
-                        "success" => true,
-                        "response" => $filename
-                    ];
-                    echo json_encode($return);
-                    return;
-                }
-
-            }
-
-        }
         return;
     default:
         http_response_code(404);

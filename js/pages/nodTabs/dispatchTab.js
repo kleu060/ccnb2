@@ -12,15 +12,17 @@ export async function renderDispatchTab() {
             <div class="card">
                 <div class="card-header">
                     <h1>Dispatch</h1>
+                </div>
+                <div class="card-body">
                     <div class="d-flex">
                         <div class="col-4">
                             <button class="btn btn-primary " id="btn-dispatch-download">Download</button>
                             <div id="dispatch-download-message"></div>
                         </div>
                         <div class="col-4">
-                            <form id="dispatch-upload-form" enctype="multipart/form-data">
+                            <form id="dispatch-upload-form" enctype="multipart/form-data" class="d-flex">
                                 <input type="file" id="dispatch-upload-file"/>
-                                <div class="d-flex me-1"
+                                <div class="d-flex me-1">
                                     <button class="btn btn-primary" id="btn-dispatch-upload">Upload</button>
                                     <div id="dispatch-upload-loading" class="d-none">
                                         <img width="24px" height="24px" src="img/loading.gif"/>
@@ -31,8 +33,8 @@ export async function renderDispatchTab() {
                             </form>
                         </div>
                     </div>
-                </div>
-                <div class="card-body">
+                
+                
                     <div class="row">
                         <div class="col-12">
                             <table id="nod-dispatch-table">
@@ -175,6 +177,7 @@ export async function renderDispatchTab() {
             const dispatchUploadForm = document.getElementById('dispatch-upload-form');
             dispatchUploadForm.addEventListener("submit", async(e) => {
                 e.preventDefault();
+                document.getElementById('btn-dispatch-upload').disabled = true;
 
                 document.getElementById('dispatch-upload-loading').classList.remove("d-none");
 
@@ -182,9 +185,11 @@ export async function renderDispatchTab() {
                 document.getElementById('dispatch-upload-response').classList.remove("valid");
 
                 const formData = new FormData();
-                const fileInput = document.getElementById("dispatch-upload-form");
+                const fileInput = document.getElementById("dispatch-upload-file");
                 if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
                     alert('Please select a file to upload.');
+                    document.getElementById('dispatch-upload-loading').classList.add("d-none");
+                    document.getElementById('btn-dispatch-upload').disabled = false;
                     return;
                 }
 
@@ -243,6 +248,7 @@ export async function renderDispatchTab() {
 
                         }
                     }
+                    document.getElementById('btn-dispatch-upload').disabled = false;
                 }
                 catch(error) {
                     // Clear timeout to prevent memory leaks
@@ -260,7 +266,9 @@ export async function renderDispatchTab() {
                         document.getElementById('dispatch-upload-response').innerHTML = "A network error occurred. Please check your connection and retry.";
                     }
                     console.error("Upload error details:", error);
+                    document.getElementById('btn-dispatch-upload').disabled = false;
                 }
+
             });
 
             const btnConfirmDispatch = document.getElementById('btn-confirm-dispatch');

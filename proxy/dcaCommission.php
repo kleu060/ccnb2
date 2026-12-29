@@ -58,6 +58,16 @@ switch ($endpoint) {
         ];
         echo $client->post("/dcacommission/dca_commission_manage.php", $token, $data);
         break;
+    
+    case "change_dca_comm_version_status";
+        $input = json_decode(file_get_contents('php://input'), true);
+        $data = [
+            "action" => "change_dca_comm_version_status",
+            "version_id" => $input["versionId"],
+            "status" => $input["status"]
+        ];
+        echo $client->post("/dcacommission/dca_commission_manage.php", $token, $data);
+        break;
     default:
         http_response_code(404);
         echo json_encode([

@@ -136,7 +136,6 @@ export async function getAccountSubInfo(searchType, accId) {
     const url = `${API_BASE}/index.php?endpoint=acodeinq_2003_subinfo`;
     const responseJson = await fetchAPI(url, body);
     
-
     if ( responseJson.success == true ) {
         // Regex looks for 16+ digit numbers and wraps them in quotes
         const safeJsonStr = responseJson.response.replace(/:\s*(-?\d{16,})/g, ': "$1"');

@@ -68,13 +68,13 @@ export async function renderAccountTab() {
         accountTabaccountEnquiryAccCodeForm.addEventListener("submit", async (e)=>{
             e.preventDefault();
             console.log("accountTabaccountEnquiryAccCodeForm submit");
-            accountTabselectAccountCodeSubInfo.tomselect.clear();
+            accountTabselectAccountCodeSubInfo.tomselect.clear(true);
             accCodeFormSubmit(tab);
         });
 
         accountTabaccountEnquiryAccIdForm.addEventListener("submit", async (e)=>{
             e.preventDefault();
-            accountTabselectAccountCodeSubInfo.tomselect.clear();
+            accountTabselectAccountCodeSubInfo.tomselect.clear(true);
             accIdFormSubmit(tab);
         });
 

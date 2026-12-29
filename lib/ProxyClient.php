@@ -200,6 +200,73 @@ class ProxyClient {
         return json_encode($return);
     }
 
+    public function downloadFile( $url, $token, $data, $filename, $sessionName) {
+        $response =json_decode($this->get($url, $token, $data), true);
+        if ($response["success"] == 1 ){
+            $responseArray = json_decode($response["response"], true);
+
+            $id = $responseArray["id"];
+            $dataContent = [
+                "action" => "getcontent",       // init, getcontent
+                "id" => $id,
+            ];
+            $errCode = 5;      
+            $excelFileDownloadResponse = null;
+            $MAX_TIMEOUT = 10;
+            $count = 0;
+            while ($errCode == 5 && $count < $MAX_TIMEOUT) {
+                $excelFileDownloadResponse = json_decode($this->get($url, $token, $dataContent), true);
+                $excelFileDownloadResponseArray = json_decode($excelFileDownloadResponse["response"], true);
+                $errCode = $excelFileDownloadResponseArray["error_code"];
+                sleep(5);
+
+                $count ++;
+
+            }
+
+            if ( $count >= $MAX_TIMEOUT ){
+                $return = [
+                    "success" => false,
+                    "response" => [
+                        "error_description" => "Download file timeout"
+                    ]   
+                ];
+
+                // echo json_encode($return); 
+                return $return;
+                // return;
+            }
+
+            if ( $excelFileDownloadResponse["success"] == 1 ) {
+                $excelFileDownloadReponseArray = json_decode($excelFileDownloadResponse["response"], true);
+
+                // $dir = "files";
+                // $dir = "/tmp/";
+                
+                // $filename = "team_member_".$input["year"]."_".$input["month"]."_".date("YmdHis")."_".rand(1000, 9999).".xlsx";
+                $excelFileName = sys_get_temp_dir()."/". $filename;
+                $result = file_put_contents($excelFileName, base64_decode($excelFileDownloadReponseArray["filecontent"]));
+                if ($result !== false ) {
+                    $return = [
+                        "success" => true,
+                        "response" => $filename
+                    ];
+                    // echo json_encode($return);
+                    
+                    $_SESSION[$sessionName] = $filename;
+                    return $return;
+                }
+            }
+        }
+        $responseArray = json_decode($response["response"], true);
+        $return = [
+            "success" => false,
+            "response" => $responseArray
+        ];
+        echo json_encode($return); 
+
+    }
+
     // /**
     //  * Write a simple curl log to /var/log/ccnb2/proxy_client.log
     //  * Make sure apache/nginx user has write permission to the directory/file.

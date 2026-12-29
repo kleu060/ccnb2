@@ -11,6 +11,17 @@ const obj = Object.values(accountDispositionCodeMapping).find(s => s.ID === Numb
 const display = obj ? obj.DISPLAY : (data ?? "1");
 
 
+{ 
+            title: "Plan", 
+            data: "bucket",
+            render: function(data, type, row) {
+                const statusObj = Object.values(bucketMapping).find(s => s.ID === Number(data));
+                const statusDisplay = statusObj ? statusObj.DISPLAY : (data ?? "0");
+                return `<span>${statusDisplay}</span>`;
+            
+            }
+        },
+        
 
 /* Dropdown option */
 let statusOptions = Object.values(dunningStatus).map(status => `
@@ -127,3 +138,6 @@ try {
                 catch ( err ) {
                     document.getElementById('edit-brn-message').innerHTML = "Update BRN fail - " + err;
                 }
+
+
+<img width="20px" height="20px" src="img/loading.gif"/>

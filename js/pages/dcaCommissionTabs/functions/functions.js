@@ -10,20 +10,33 @@ let dunningCallGroupMapping;
 let commissionInternalBucketMapping;
 let commissionInternalBracketMapping;
 
+    
+let commissionDcaBucketMapping;
+let commissionDcaBracketMapping;
+
+
 const columnsConfig = {
     dca: [ 
        {
             title: "Action",
-            data: "id", // 1. Map this directly to your unique row ID property (e.g., dca_id)
+            data: "dca_code", // 1. Map this directly to your unique row ID property (e.g., dca_id)
             render: function(data, type, row) {
                 return `<button class="btn btn-primary text-nowrap btn-edit-dca-profile" data-dca-profile-id="${data}">Download ACCT List</button>`;
             }
         },
-        { title: "Record ID", data: "id" },
-        { title: "DCA Code", data: "agent_name" },
-        { title: "Plan", data: "plan" },
+        { title: "DCA Code", data: "dca_code" },
+        { 
+            title: "Plan", 
+            data: "bucket",
+            render: function(data, type, row) {
+                const statusObj = Object.values(commissionDcaBucketMapping).find(s => s.ID === Number(data));
+                const statusDisplay = statusObj ? statusObj.DISPLAY : (data ?? "0");
+                return `<span>${statusDisplay}</span>`;
+            
+            }
+        },
         { title: "Case Count", data: "case_count" },
-        { title: "Collect Amount", data: "collect_amount" },
+        { title: "Collect Amount", data: "target_amount" },
         { title: "Collect include reversal day 1", data: "collect_include_rev_day_1" },
         { title: "Commission Day 1", data: "commission_1" },
         { title: "Collect include reversal day 7", data: "collect_include_rev_day_7" },
@@ -43,7 +56,7 @@ const columnsConfig = {
                 else {
                     buttons += `<button class="btn btn-primary text-nowrap btn-view-dca-commission"  data-dca-version-name="${row.name}" data-dca-remark="${row.remark}" data-dca-profile-id="${data}">View</button>`;
                 }
-                buttons += `<button class="btn btn-primary text-nowrap btn-change-status-dca-commission" data-dca-profile-id="${data}">Change Status</button>`;
+                buttons += `<button class="btn btn-primary text-nowrap btn-change-status-dca-commission ms-1">Change Status</button>`;
                 
                 return buttons;
             }
@@ -54,10 +67,14 @@ const columnsConfig = {
             title: "Status", 
             data: "status",
             render: function (data, type, row) {
-                // const statusObj = Object.values(campaignStatus).find(s => s.ID === Number(campaign.status));
-                // const statusDisplay = statusObj ? statusObj.DISPLAY : (campaign.status ?? "0");
+                const statusObj = Object.values(commissionVersionStatuses).find(s => s.ID === Number(data));
+                const statusDisplay = statusObj ? statusObj.DISPLAY : (data ?? "0");
                 console.log(data);
-                let options = `<select class="sel-dca-commission-status form-select-sm">`;
+
+                let options = `
+                <span class="status-label">${statusDisplay}</span>
+                <div class="change-status-container d-none">
+                <select class="sel-dca-commission-status form-select-sm">`;
                 options += Object.entries(commissionVersionStatuses)
                     .map(([key, value]) => {
                         console.log(data );
@@ -73,7 +90,7 @@ const columnsConfig = {
                         
                     })
                     .join('');
-                options += `</select>`;
+                options += `</select> <button class="confirm-change-status btn btn-primary" data-dca-version-id="${row.id}">Change Status</button>`;
 
                 console.log(options);
                 return options;
@@ -97,6 +114,34 @@ const columnsConfig = {
             data: "bracket",
             render: function(data, type, row, meta) {
                 const obj = Object.values(commissionInternalBracketMapping).find(s => s.ID === Number(data));
+                const display = obj ? obj.DISPLAY : (data ?? "1");
+                return `<span data-bracket-id="${data}">${display}</span>`;
+            }
+        },
+        { 
+            title: "Commission (%)", 
+            data: "rate" ,
+            render : function(data, type, row, meta) {
+                return `<input type="text" class="input_rate" value="${data}"></input>`;
+            }
+        },
+    ],
+    editDcaCommission: [
+        { 
+            title: "Aging Bucket", 
+            data: "bucket",
+            render: function(data, type, row, meta) {
+                const obj = Object.values(commissionDcaBucketMapping).find(s => s.ID === Number(data));
+                const display = obj ? obj.DISPLAY : (data ?? "1");
+                return `<span data-bucket-id="${data}">${display}</span>`;
+            } 
+
+        },
+        { 
+            title: "Collection Amount", 
+            data: "bracket",
+            render: function(data, type, row, meta) {
+                const obj = Object.values(commissionDcaBracketMapping).find(s => s.ID === Number(data));
                 const display = obj ? obj.DISPLAY : (data ?? "1");
                 return `<span data-bracket-id="${data}">${display}</span>`;
             }
@@ -179,8 +224,17 @@ async function getDcaComissionManageData(year, month) {
         console.error("Failed to fetch commission table data");
     }
 }
-
 export async function loadDcaCommissionManageTable(year, month) {
+
+
+    let type = "Commission";
+    let body = {
+        type
+    };
+    const url = `${API_BASE}/getMapping.php`;
+    const commissionJson  = await fetchAPI(url, body);
+    commissionDcaBucketMapping  = commissionJson.DCA.Bucket;
+
     let data = await getDcaComissionManageData(year, month);
     
     // 2. Ensure data exists, then format and map the year and month to every row
@@ -266,7 +320,7 @@ async function loadComissionData(version_id) {
         
     }
     else {
-        console.error("Failed to fetch commission table data");
+        console.error("Failed to fetch dca commission table data");
     }
 } 
 
@@ -285,12 +339,12 @@ export async function loadEditComissionTable(version_id) {
         type
     };
     const commissionJson  = await fetchAPI(url2, body);
-    commissionInternalBucketMapping  = commissionJson.Internal.Bucket;
-    commissionInternalBracketMapping  = commissionJson.Internal.Bracket;
+    commissionDcaBucketMapping  = commissionJson.DCA.Bucket;
+    commissionDcaBracketMapping  = commissionJson.DCA.Bracket;
 
 
     const data = await loadComissionData(version_id);
-    renderTable("edit-commission-table", columnsConfig["editCommission"] , data, false);
+    renderTable("edit-commission-table", columnsConfig["editDcaCommission"] , data, false);
 
     // if (editCommissionTable) {
     //     editCommissionTable.destroy();

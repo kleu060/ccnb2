@@ -7,6 +7,7 @@ import { calcuatePercentInputListener, recalculateEstimateCounts } from '../../.
 import { mockData } from "./mockData.js";
 import {renderTable} from '../../../api/render-table.js'
 
+let campaignStatus;
 
 
 const columnsConfig = {
@@ -21,17 +22,16 @@ const columnsConfig = {
     dcaManage: [
         { 
             title: "Action", 
-            data: "batch_id",
+            data: "schedule_id",
             render: function(data, type, row) {
                 return `
-                    <button class="btn btn-primary btn-dca-list-batch-download" data-batch-id="${data}">Download</button>
-                    <button class="btn btn-primary btn-assign-dca" data-batch-id="${data}">Assigned DCA</button>
+                    <button class="btn btn-primary btn-dca-list-schedule-download" data-schedule-id="${data}">Download</button>
+                    <button class="btn btn-primary btn-assign-dca" data-schedule-id="${data}">Assigned DCA</button>
                     `;
             } 
 
         },
-        { title: "Batch ID", data: "batch_id" },
-        { title: "Date", data: "batch_date" },
+        { title: "Schedule Date", data: "schedule_date" },
         { title: "Account Count", data: "total_account" },
         { title: "Total Amount", data: "total_amount" },
     ],
@@ -62,11 +62,7 @@ const columnsConfig = {
         },
         { title: "DCA Code", data: "dca_code" },
         { title: "DCA Name", data: "dca_name" },
-        { title: "Contact Name", data: "contact_name",
-            render: function(data, type, row) {
-                return `KW`;
-            }
-        },
+        { title: "Contact Name", data: "contact_name"},
         { title: "Contact Phone", data: "contact_phone",
             render: function(data, type, row) {
                 return `1111111`;
@@ -128,12 +124,71 @@ const columnsConfig = {
         { title: "Modify Date", data: "modify_date"},
     ],
     assignedDca: [
-        { title: "DCA", data: "batch_id"},
-        { title: "Start Date", data: "batch_date"},
-        { title: "End Date", data: "batch_date"},
+        { title: "DCA", data: "dca_code"},
+        { title: "Start Date", data: "start_date"},
+        { title: "End Date", data: "end_date"},
         { title: "Count", data: "total_account"},
         { title: "Total Amount", data: "total_amount"},
+    ],
+    manualDispatchTable: [
+        {
+            title: "action",
+            data: "id",
+            render: function ( data, type, row ) {
+                if (row.status == 1 || row.status == 2) { //ACTIVEAUTO || ACTIVEMANUAL
+                    return `<button class="btn btn-primary btn-dispatch" 
+                            data-campaign-id="${data}"
+                            >Dispatch</button>`;
+                }
+                return ;
+            } 
+        },
+        { title: "Campaign ID", data: "id"},
+        { title: "Campaign Name", data: "campaign_name"},
+        { title: "Dunning Group", data: "dunning_group_name"},
+        { title: "Overdue days", data: "overdue_days"},
+        { title: "Validity", data: "validity"},
+        { 
+            title: "Status", 
+            data: "status",
+            render: function (data, type, row ){
+                const obj = Object.values(campaignStatus).find(s => s.ID === Number(data));
+                const display = obj ? obj.DISPLAY : (data ?? "1");
+                return `<span>${display}</span>`;
+            }
+        },
+        
+    ],
+    dispatchTable: [
+        { title: "DCA Code", data: "dca_code"},
+        { 
+            title: "DCA Name", 
+            data: "dca_name",
+            render: function ( data, type, row ) {
+                return `
+                    <span class="dca_id d-none">${row.dca_id}</span>
+                    <span>${data}</span>
+                `;
+            }
+        },
+        { 
+            title: "Weight",
+            data: "default_weight",
+            render: function ( data, type, row ) {
+                return `
+                    <input type="text" class="input-weight form-control" value="${data}"></input>
+                `;  
+            }
+        },
+        { 
+            title: "Est amount", 
+            data: "dca_id"
+            // render: function ( data, type, row ) {
+            //     return `<input type="text" class="input-est-amount form-control" value=""></input>`;           
+            // }
+        },
     ]
+
 };
 
 
@@ -188,7 +243,7 @@ export async function renderCampaignSetupTable() {
     const body = {type};
     const url = `${API_BASE}/getMapping.php`;
     const dunningConstantJson  = await fetchAPI(url, body);
-    const campaignStatus = dunningConstantJson.Campaign.Status;
+    campaignStatus = dunningConstantJson.Campaign.Status;
 
     let data=[];
     campaigns.forEach(function(campaign) {
@@ -231,14 +286,14 @@ export async function getDcaManageData() {
     // await new Promise(resolve => setTimeout(resolve, 200)); // simulate API
     // return mockData["dcaManageData"] || [];
 
-    const url = `${API_BASE}/dcaDispatchManage.php?endpoint=list_dca_batch`;
+    const url = `${API_BASE}/dcaDispatchManage.php?endpoint=list_dca_schedule`;
     const responseJson = await fetchAPI(url);
     if ( responseJson.success == true ) {
         const json = JSON.parse(responseJson.response);
         return json.list;
     }
     else {
-        console.error("Failed to fetch campaign data");
+        console.error("Failed to fetch DCA Schedule data");
     }
 
 }
@@ -251,26 +306,8 @@ let dcaManageTable;
 export async function renderDcaManageTable() {
     // let data = [];
     const data = await getDcaManageData();
-    
- 
-    
     renderTable("dca-manage-table", columnsConfig["dcaManage"] , data)    
 
-    // if (dcaManageTable) {
-    //     dcaManageTable.destroy();
-    //     document.querySelector("#dca-manage-table tbody").innerHTML = "";
-    //     document.querySelector("#dca-manage-table thead").innerHTML = "";
-    // }
-    
-    // // Create new DataTable
-    // dcaManageTable = new DataTable("#dca-manage-table", {
-    //     data: data,
-    //     columns: columnsConfig["dcaManage"],
-    //     searching: false,
-    //     language: {
-    //         emptyTable: "No Data"
-    //     }
-    // });
 }
 
 
@@ -485,7 +522,8 @@ export async function renderWeightGroupTable(group) {
     // Bind the global delegated listener ONCE to the stable parent wrapper
     calcuatePercentInputListener("#weight-group-table", 'input-weight', 3, 4);
     
-    const weightGroupTable = renderTable("weight-group-table", columnsConfig["weightGroup"] , data)    
+    const paging = false;
+    const weightGroupTable = renderTable("weight-group-table", columnsConfig["weightGroup"] , data, paging)    
 
     // Attach delegated change/input event listener to the table body
     const tbody = document.querySelector('#weight-group-table tbody');
@@ -553,9 +591,9 @@ export async function renderLoginUserTable() {
 }
 
 
-async function getAssignedDcaTable(batchId) {
+async function getAssignedDcaTable(scheduleId) {
     let body = {
-        batchId
+        scheduleId
     };
     const url = `${API_BASE}/dcaDispatchManage.php?endpoint=show_assigned_dca_for_batch`;
     const responseJson = await fetchAPI(url, body);
@@ -568,8 +606,83 @@ async function getAssignedDcaTable(batchId) {
     }
 }
 
-export async function renerAssignedDcaTable(batchId) {
-    const data = await getAssignedDcaTable(batchId);
+export async function renderAssignedDcaTable(scheduleId) {
+    const data = await getAssignedDcaTable(scheduleId);
 
     renderTable("assigned-dca-table", columnsConfig["assignedDca"] , data);
+}
+
+async function getManualDispatchTableData() {
+    // await new Promise(resolve => setTimeout(resolve, 200)); // simulate API
+    // return mockData["manualDispatchData"] || [];
+    const url = `${API_BASE}/dunningGroup.php?endpoint=list_dca_campaign`;
+    const responseJson = await fetchAPI(url);
+    if ( responseJson.success == true ) {
+        const response =  JSON.parse(responseJson.response);
+        return response.list;
+    }
+    else {
+        console.error("Failed to fetch list dca campaign data");
+    }
+}
+
+export async function renderManualDispatchTable() {
+
+    const type = "Dunning";
+    const body = {type};
+    const url = `${API_BASE}/getMapping.php`;
+    const dunningConstantJson  = await fetchAPI(url, body);
+    campaignStatus = dunningConstantJson.Campaign.Status;
+
+    const data = await getManualDispatchTableData();
+    renderTable("manual-dispatch-table", columnsConfig["manualDispatchTable"] , data);
+}
+
+async function getDispatchTableData(campaignId) {
+    let body = {
+        campaignId
+    };
+    const url = `${API_BASE}/dcaDispatchManage.php?endpoint=start_manual_dispatch`;
+    const responseJson = await fetchAPI(url, body);
+    if ( responseJson.success == true ) {
+
+        const response = JSON.parse(responseJson.response);
+        document.getElementById('manual-dispatch-campaign-name').innerHTML = response.campaign_name;
+        document.getElementById('manual-dispatch-record-count').innerHTML = response.total_account;
+        return response.dca_list;
+    }
+    else {
+        console.error("Failed to fetch start manual dispatch table data");
+    }
+}
+
+let manualDcaDispatchTable; 
+export async function renderDispatchCampaignTable(campaignId) {
+    const data = await getDispatchTableData(campaignId);
+    // renderTable("dispatch-table", columnsConfig["dispatchTable"] , data);
+
+    if (manualDcaDispatchTable) {
+        manualDcaDispatchTable.destroy();
+        document.querySelector("#dispatch-table tbody").innerHTML = "";
+        document.querySelector("#dispatch-table thead").innerHTML = "";
+    }
+
+    
+    
+
+    // Bind the global delegated listener ONCE to the stable parent wrapper
+    calcuatePercentInputListener("#dispatch-table", 'input-weight', 2, 3);
+
+    manualDcaDispatchTable = new DataTable("#dispatch-table", {
+        data: data,
+        columns: columnsConfig["dispatchTable"],
+        searching: false,
+        paging: false,
+        language: {
+            emptyTable: "No Data"
+        }
+    });
+
+    // Run initial calculation to populate Est amount % and the footer total
+    recalculateEstimateCounts(2, 3, manualDcaDispatchTable);
 }

@@ -34,7 +34,7 @@ export async function renderWeightTab() {
                         <div id="edit-dca-weight-error-message" class="mb-3 error-message"></div>
                         <div>
                             <button type="submit" class="btn btn-primary" id="btn-submit-weight-group">Submit</button>
-                            <button class="btn btn-secondary" id="btn-back-weight-group">Back</button>
+                            <button type="button" class="btn btn-secondary" id="btn-back-weight-group">Back</button>
                         </div>
                     </form>
 
@@ -71,37 +71,60 @@ export async function renderWeightTab() {
         const weightGroupForm = document.getElementById('weight-group-form');
         weightGroupForm.addEventListener("submit", async(e) => {
             e.preventDefault();
-
-            const url = `${API_BASE}/dunningGroup.php?endpoint=edit_dca_weight`;
-            const weightRows = document.querySelectorAll("#weight-group-table tbody tr");
-            
-            let body = {
-                dca_group: document.getElementById('weight-group-id').value,
-                dca_weight:[]
-            }
-            weightRows.forEach(row => {
-                const weightData = {
-                    dca_id: row.querySelector(".dca_id").value,
-                    weight: row.querySelector(".input-weight").value,
-                };
-                body.dca_weight.push(weightData);
-            });
-            try {
-                const result = await fetchAPI(url, body);
-                if ( result.success == true ) {
-                    const response = JSON.parse(result.response);
-
-                    if ( response.error_code == 0) {
-                        document.getElementById('edit-dca-weight-error-message').innerHTML = "DCA Weight updated successfully";
-                    }
-                    else {
-                        document.getElementById("edit-dca-weight-error-message").innerHTML = "DCA Weight updated failed: " + response.error_description;
-                    }
-                    
+            document.getElementById('edit-dca-weight-error-message').innerHTML = "";
+            const btnSubmitWeightGroup = document.getElementById('btn-submit-weight-group');
+            if (confirm("Confirm submit")){
+                
+                const url = `${API_BASE}/dunningGroup.php?endpoint=edit_dca_weight`;
+                const weightRows = document.querySelectorAll("#weight-group-table tbody tr");
+                
+                let body = {
+                    dca_group: document.getElementById('weight-group-id').value,
+                    dca_weight:[]
                 }
-            }
-            catch (error) {
-                document.getElementById("edit-dca-weight-error-message").innerHTML = "DCA Weight update failed: Server error " + error;
+                weightRows.forEach(row => {
+                    const weightData = {
+                        dca_id: row.querySelector(".dca_id").value,
+                        weight: row.querySelector(".input-weight").value,
+                    };
+                    body.dca_weight.push(weightData);
+                });
+                try {
+                    const result = await fetchAPI(url, body);
+                    if ( result.success == true ) {
+                        const response = JSON.parse(result.response);
+
+                        if ( response.error_code == 0) {
+                            document.getElementById('edit-dca-weight-error-message').innerHTML = "DCA Weight updated successfully";
+                            btnSubmitWeightGroup.disabled = true;
+
+                            let secondsLeft = 3;
+                            const closeBtn = document.getElementById('btn-back-weight-group');
+                            closeBtn.textContent = `Back (${secondsLeft}s)`;
+
+                            const countdownInterval = setInterval(() => {
+                                secondsLeft--;
+                                if (secondsLeft > 0) {
+                                    closeBtn.textContent = `Back (${secondsLeft}s)`;
+                                } else {
+                                    clearInterval(countdownInterval);
+                                    closeBtn.click();
+                                    
+                                    // Reset button states for the next time the modal opens
+                                    closeBtn.textContent = "Back";
+                                    btnSubmitWeightGroup.disabled = false;
+                                }
+                            }, 1000);
+                        }
+                        else {
+                            document.getElementById("edit-dca-weight-error-message").innerHTML = "DCA Weight updated failed: " + response.error_description;
+                        }
+                        
+                    }
+                }
+                catch (error) {
+                    document.getElementById("edit-dca-weight-error-message").innerHTML = "DCA Weight update failed: Server error " + error;
+                }
             }
         });
          

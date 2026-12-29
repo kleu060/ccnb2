@@ -98,8 +98,9 @@ export async function router() {
                 document.getElementById("expire-container").style.display = "none";
                 window.location.href="/ccnb2/login?msg=Access token expired";
                 
-                return false;
-            }, 3000);
+            }, 1500);
+            return;
+
         }
         else {            
             if (window.force_change_pw == 1){   // iff user isLogin and force to change password

@@ -27,7 +27,7 @@ export async function renderEditCommissionModal() {
                             </table>
                             <div id="edit-commission-error-message" class="mb-3 error-message"></div>
                             <div class="d-flex">
-                                <input type="submit" id="save-commission-btn" class="btn btn-primary me-1" value="Save Changes"/>
+                                <button type="submit" id="save-commission-btn" class="btn btn-primary me-1" >Save Changes</button>
                                 <button id="close-commission-btn" data-bs-dismiss="modal" class="btn btn-secondary">Close</button>
                             </div>
                         </form>

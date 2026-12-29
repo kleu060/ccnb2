@@ -34,6 +34,7 @@ const columnsConfig = {
         { title: "Start Date", data: "start" },
         { title: "End Date", data: "end" },
         { title: "Agent", data: "agent" },
+        { title: "DCA", data: "dca_code" },
         // { title: "DCA", data: "agent" },
         { 
             title: "Action", 

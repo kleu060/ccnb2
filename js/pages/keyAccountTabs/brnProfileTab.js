@@ -1,3 +1,4 @@
+// Page 303
 import * as bootstrap from 'bootstrap'; // Add this at the top
 
 import { renderDistributionProfileTable }  from './functions/functions.js';
@@ -399,9 +400,54 @@ export async function renderbrnProfileTab() {
 
             });
 
+            const btnExportBrnList = document.getElementById('btn-export-brn-list');
+            btnExportBrnList.addEventListener('click', (e) => {
+                btnExportBrnList.innerHTML = "Exporting...";
+                const url = `${API_BASE}/enterprise301.php?endpoint=download_enterprise_brn_list`;
+                fetch(url, {
+                    method: "POST",
+                    credentials: "include"
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! Status: ${response.status}`);
+                    }
+                    return response.json(); // Parse JSON response from PHP
+                })
+                .then(data => {
+                    // SUCCESS: Executed when the fetch completely finishes                    
+                    // Show the download link or success message
+                    if (data.success) {
+                        // console.log(`${API_BASE}/download-blacklist.php?file=${data.response}`);
+                        window.location.href = `${API_BASE}/download-blacklist.php?file=${data.response}`;
+                        alert("Download Complete");
+                    }
+                    else {
+                        if ( data.response.error_code == 2) {
+                            document.getElementById("expire-container").style.display = "block";
+                            //access token expire;
+                            setTimeout(function(){
+                                document.getElementById("expire-container").style.display = "none";
+                                window.location.href="/ccnb2/login?msg=Access token expired";
+                            }, 3000);
+                        }
+                        alert("Download failed: "  + data.response.error_description);
+
+                    }
+                })
+                .catch(error => {
+                    // ERROR: Executed if the network fails or PHP returns an error
+                    console.error("Fetch failed:", error);
+                    alert("Fetch failed:", error);
+                })
+                .finally( () => {
+                    btnExportBrnList.innerHTML = "Export Distribution Profile";
+                });
+            });
+
             const btnExportDistributionProfile = document.getElementById('btn-export-distribution-profile');
             btnExportDistributionProfile.addEventListener('click', (e) => {
-                btnExportDistributionProfile.innerHTML = "Downloading...";
+                btnExportDistributionProfile.innerHTML = "Exporting...";
                 const url = `${API_BASE}/enterprise301.php?endpoint=download_enterprise_distribution_list`;
                 fetch(url, {
                     method: "POST",

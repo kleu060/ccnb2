@@ -66,7 +66,7 @@ async function getCampaignData() {
     // await new Promise(resolve => setTimeout(resolve, 200)); // simulate API
     // return mockData["campaignTableData"] || [];
 
-    const url = `${API_BASE}/dcaDispatchManage.php?endpoint=list_dca_agency_batch`;
+    const url = `${API_BASE}/dcaDispatchManage.php?endpoint=list_dca_batch`;
     const responseJson = await fetchAPI(url);
     if ( responseJson.success == true ) {
         const response = JSON.parse(responseJson.response);

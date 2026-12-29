@@ -1,3 +1,4 @@
+// page 304 Key Account > PIC
 import * as bootstrap from 'bootstrap'; // Add this at the top
 
 import { renderPicTable, renderPicSalesAccountTable }  from './functions/functions.js';

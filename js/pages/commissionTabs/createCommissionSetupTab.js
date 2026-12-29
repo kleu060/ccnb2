@@ -45,6 +45,10 @@ export async function renderCommissionSetupTab(activeTab) {
         commissionSetupTable.addEventListener("click", async(e) => {
             const btnEdit = e.target.closest('.btn-edit-internal-commission');
             if (btnEdit) {
+                btnEdit.disabled = true;
+
+                document.getElementsByTagName('edit-commission-error-message').innerHTML = '';
+                btnEdit.innerHTML = `Loading <img width="20px" height="20px" src="img/loading.gif"/>`;
                 await loadCommissionEditComissionTable(btnEdit.dataset.dcaProfileId);
 
                 document.getElementById('commission_id').innerHTML = btnEdit.dataset.dcaProfileId;
@@ -57,6 +61,9 @@ export async function renderCommissionSetupTab(activeTab) {
                 document.getElementById('save-commission-btn').style.display = 'block';
 
                 editCommissionModal.show();
+
+                btnEdit.disabled = false;
+                btnEdit.innerHTML = `Edit`;
             }
 
             const btnView = e.target.closest('.btn-view-internal-commission');
@@ -111,69 +118,81 @@ export async function renderCommissionSetupTab(activeTab) {
         const editCommissionForm = document.getElementById('edit-commission-form');
         editCommissionForm.addEventListener("submit", async(e) => {
             e.preventDefault();
-            document.getElementById("edit-commission-error-message").innerHTML = "";
+            if ( confirm ("Are you sure you want to submit these changes?" )) {
+                const btnSave = document.getElementById('save-commission-btn');
 
-            const formData = new FormData(editCommissionForm);
-            const body = {
-                version_id: document.getElementById('commission_id').innerHTML,
-                name: formData.get('version_name'),
-                remark: formData.get('remark'),
-            };
+                btnSave.disabled = true;
+                btnSave.innerHTML = `Saving <img width="20px" height="20px" src="img/loading.gif"/>`;
 
-            const url = `${API_BASE}/commissionManage.php?endpoint=edit_int_comm_version`;
-            
-            try {
-                const result = await fetchAPI(url, body);
-                if (result.success == true) {
-                    const response = JSON.parse(result.response);
-                    if (response.error_code == 0) {
-                        let commRateBody = {
-                            version_id: document.getElementById('commission_id').innerHTML,
-                            rate_table:[]
-                        }
+                document.getElementById("edit-commission-error-message").innerHTML = "";
 
-                        const tierRows = document.querySelectorAll("#edit-commission-table tbody tr");
-                        tierRows.forEach(row => {
-                            const tierData = {
-                                callgroup: row.querySelector("[data-callgroup-id]").dataset.callgroupId,
-                                bucket: row.querySelector("[data-bucket-id]").dataset.bucketId,
-                                bracket: row.querySelector("[data-bracket-id]").dataset.bracketId,
-                                rate_normal: row.querySelector(".input_rate_normal").value,
-                                rate_newhire: row.querySelector(".input_rate_newhire").value,
-                                bonus: row.querySelector(".input_bonus").value
-                            };
-                            commRateBody.rate_table.push(tierData);
-                        });
-                        const urlCommRate = `${API_BASE}/commissionManage.php?endpoint=edit_int_comm_rate`;
-                        const urlCommRateResult = await fetchAPI(urlCommRate, commRateBody);
+                const formData = new FormData(editCommissionForm);
+                const body = {
+                    version_id: document.getElementById('commission_id').innerHTML,
+                    name: formData.get('version_name'),
+                    remark: formData.get('remark'),
+                };
 
-                        if (urlCommRateResult.success == true) {
-                            const urlCommRateResponse = JSON.parse(urlCommRateResult.response);
+                const url = `${API_BASE}/commissionManage.php?endpoint=edit_int_comm_version`;
+                
+                try {
+                    const result = await fetchAPI(url, body);
+                    if (result.success == true) {
+                        const response = JSON.parse(result.response);
+                        if (response.error_code == 0) {
+                            let commRateBody = {
+                                version_id: document.getElementById('commission_id').innerHTML,
+                                rate_table:[]
+                            }
 
-                            if ( urlCommRateResponse.error_code == 0 ){
-                                document.getElementById("edit-commission-error-message").innerHTML = "Internal commission updated successfully";
+                            const tierRows = document.querySelectorAll("#edit-commission-table tbody tr");
+                            tierRows.forEach(row => {
+                                const tierData = {
+                                    callgroup: row.querySelector("[data-callgroup-id]").dataset.callgroupId,
+                                    bucket: row.querySelector("[data-bucket-id]").dataset.bucketId,
+                                    bracket: row.querySelector("[data-bracket-id]").dataset.bracketId,
+                                    rate_normal: row.querySelector(".input_rate_normal").value,
+                                    rate_newhire: row.querySelector(".input_rate_newhire").value,
+                                    bonus: row.querySelector(".input_bonus").value
+                                };
+                                commRateBody.rate_table.push(tierData);
+                            });
+                            const urlCommRate = `${API_BASE}/commissionManage.php?endpoint=edit_int_comm_rate`;
+                            const urlCommRateResult = await fetchAPI(urlCommRate, commRateBody);
 
-                                await loadCommissionSetupTable();
+                            if (urlCommRateResult.success == true) {
+                                const urlCommRateResponse = JSON.parse(urlCommRateResult.response);
+
+                                if ( urlCommRateResponse.error_code == 0 ){
+                                    document.getElementById("edit-commission-error-message").innerHTML = "Internal commission updated successfully";
+
+                                    await loadCommissionSetupTable();
+                                }
+                                else {
+                                    document.getElementById("edit-commission-error-message").innerHTML = "Internal commission updated failed: " + urlCommRateResponse.error_description;
+                                }
                             }
                             else {
-                                document.getElementById("edit-commission-error-message").innerHTML = "Internal commission updated failed: " + urlCommRateResponse.error_description;
+                                document.getElementById("edit-commission-error-message").innerHTML = "Internal commission updated failed: server error";
                             }
+                        
                         }
                         else {
-                            document.getElementById("edit-commission-error-message").innerHTML = "Internal commission updated failed: server error";
+                            document.getElementById("edit-commission-error-message").innerHTML = "Internal commission updated failed: " + response.error_description;
                         }
-                    
                     }
                     else {
-                        document.getElementById("edit-commission-error-message").innerHTML = "Internal commission updated failed: " + response.error_description;
+                        document.getElementById("edit-commission-error-message").innerHTML = "Internal commission updated failed: server error";
                     }
+
+                    btnSave.disabled = false;
+                    btnSave.innerHTML = `Save Changes`;
                 }
-                else {
-                    document.getElementById("edit-commission-error-message").innerHTML = "Internal commission updated failed: server error";
+                catch (error) {
+                    document.getElementById("edit-commission-error-message").innerHTML = "Internal commission update failed: Server error " + error;
+                    btnSave.disabled = false;
+                    btnSave.innerHTML = `Save Changes`;
                 }
-            }
-            catch (error) {
-                document.getElementById("edit-commission-error-message").innerHTML = "Internal commission update failed: Server error " + error;
             }
         });
 

@@ -124,6 +124,37 @@ abstract readonly class CONST_MAPPING {
 			]
 		]
 	];
+	public const BLACKLIST = [
+		'TYPE' => [
+			'CTOSETR' => [
+				'OLDIC' => [
+					'ID' => 0,
+					'ETR_CODE' => 'I'
+				],
+				'NEWIC' => [
+					'ID' => 1,
+					'ETR_CODE' => 'I'
+				],
+				'BRN' => [
+					'ID' => 2,
+					'ETR_CODE' => 'B'
+				]
+			]
+		]
+	];
+	public const PAYMENT = [
+		'STATUSCODE' => [
+			'NORMAL' => [
+				'CODE' => 'N'
+			],
+			'REVERSAL' => [
+				'CODE' => 'R'
+			],
+			'DELETED' => [
+				'CODE' => 'D'
+			]
+		]
+	];
 	public const Dunning = [
 		'OPERATORS' => [
 			'INCLUDE' => [
@@ -390,9 +421,9 @@ abstract readonly class CONST_MAPPING {
 						'ID' => 2,
 						'DISPLAY' => 'Upload call acct'
 					],
-					'PULLBACK' => [
+					'PULLBACK_START_INTERNAL' => [
 						'ID' => 3,
-						'DISPLAY' => 'Pull back'
+						'DISPLAY' => 'Pull back from DCA, start internal'
 					],
 					'IPCC' => [
 						'ID' => 4,
@@ -410,28 +441,36 @@ abstract readonly class CONST_MAPPING {
 						'ID' => 7,
 						'DISPLAY' => 'Agent called'
 					],
-					'EXIT_CRITERIA' => [
+					'PUSH_DCA_END_INTERNAL' => [
 						'ID' => 8,
-						'DISPLAY' => 'Completed call'
+						'DISPLAY' => 'Pushed from internal to DCA, end internal'
+					],
+					'EXIT_CRITERIA' => [
+						'ID' => 9,
+						'DISPLAY' => 'Completed call internal'
 					],
 					'NEW_RECORD_DCA' => [
-						'ID' => 9,
+						'ID' => 10,
 						'DISPLAY' => 'New DCA acct'
 					],
 					'MANUAL_UPLOAD_DCA' => [
-						'ID' => 10,
+						'ID' => 11,
 						'DISPLAY' => 'Upload DCA acct'
 					],
-					'PUSHED_TO_DCA' => [
-						'ID' => 11,
-						'DISPLAY' => 'From internal to DCA'
+					'PUSH_START_DCA' => [
+						'ID' => 12,
+						'DISPLAY' => 'Pushed from internal, start DCA'
 					],
 					'AGENT_ACCEPT_ACC' => [
-						'ID' => 12,
+						'ID' => 13,
 						'DISPLAY' => 'DCA acct'
 					],
+					'PULLBACK_END_DCA' => [
+						'ID' => 14,
+						'DISPLAY' => 'Pullback, end DCA'
+					],
 					'DCA_END' => [
-						'ID' => 13,
+						'ID' => 15,
 						'DISPLAY' => 'Completed DCA'
 					]
 				]
@@ -470,6 +509,1085 @@ abstract readonly class CONST_MAPPING {
 				'OBSOLETE' => [
 					'ID' => 4,
 					'DISPLAY' => 'Obsolete'
+				]
+			]
+		]
+	];
+	public const Commission = [
+		'Bucket' => [
+			'AGING30' => [
+				'ID' => 1,
+				'DISPLAY' => 'Aging 30',
+				'MINAGING' => 1,
+				'GROUP' => 1
+			],
+			'AGING60' => [
+				'ID' => 2,
+				'DISPLAY' => 'Aging 60',
+				'MINAGING' => 31,
+				'GROUP' => 1
+			],
+			'AGING120' => [
+				'ID' => 3,
+				'DISPLAY' => 'Aging 61 - 120',
+				'MINAGING' => 61,
+				'GROUP' => 2
+			],
+			'AGING180' => [
+				'ID' => 4,
+				'DISPLAY' => 'Aging 121 - 180',
+				'MINAGING' => 121,
+				'GROUP' => 2
+			],
+			'AGING360' => [
+				'ID' => 5,
+				'DISPLAY' => 'Aging > 180',
+				'MINAGING' => 181,
+				'GROUP' => 2
+			],
+			'WRITEOFF' => [
+				'ID' => 6,
+				'DISPLAY' => 'Write-off',
+				'MINAGING' => 361,
+				'GROUP' => 2
+			]
+		],
+		'Internal' => [
+			'Bracket' => [
+				'UNDER15' => [
+					'ID' => 1,
+					'DISPLAY' => 'Under 15000',
+					'LOWERBOUND' => 0
+				],
+				'UNDER20' => [
+					'ID' => 2,
+					'DISPLAY' => 'Under 20000',
+					'LOWERBOUND' => 15000
+				],
+				'UNDER25' => [
+					'ID' => 3,
+					'DISPLAY' => 'Under 25000',
+					'LOWERBOUND' => 20000
+				],
+				'UNDER30' => [
+					'ID' => 4,
+					'DISPLAY' => 'Under 30000',
+					'LOWERBOUND' => 25000
+				],
+				'UNDER35' => [
+					'ID' => 5,
+					'DISPLAY' => 'Under 35000',
+					'LOWERBOUND' => 30000
+				],
+				'UNDER40' => [
+					'ID' => 6,
+					'DISPLAY' => 'Under 40000',
+					'LOWERBOUND' => 35000
+				],
+				'UNDER45' => [
+					'ID' => 7,
+					'DISPLAY' => 'Under 45000',
+					'LOWERBOUND' => 40000
+				],
+				'UNDER50' => [
+					'ID' => 8,
+					'DISPLAY' => 'Under 50000',
+					'LOWERBOUND' => 45000
+				],
+				'UNDER55' => [
+					'ID' => 9,
+					'DISPLAY' => 'Under 55000',
+					'LOWERBOUND' => 50000
+				],
+				'UNDER60' => [
+					'ID' => 10,
+					'DISPLAY' => 'Under 60000',
+					'LOWERBOUND' => 55000
+				],
+				'UNDER65' => [
+					'ID' => 11,
+					'DISPLAY' => 'Under 65000',
+					'LOWERBOUND' => 60000
+				],
+				'UNDER70' => [
+					'ID' => 12,
+					'DISPLAY' => 'Under 70000',
+					'LOWERBOUND' => 65000
+				],
+				'UNDER75' => [
+					'ID' => 13,
+					'DISPLAY' => 'Under 75000',
+					'LOWERBOUND' => 70000
+				],
+				'UNDER80' => [
+					'ID' => 14,
+					'DISPLAY' => 'Under 80000',
+					'LOWERBOUND' => 75000
+				],
+				'UNDER85' => [
+					'ID' => 15,
+					'DISPLAY' => 'Under 85000',
+					'LOWERBOUND' => 80000
+				],
+				'UNDER90' => [
+					'ID' => 16,
+					'DISPLAY' => 'Under 90000',
+					'LOWERBOUND' => 85000
+				],
+				'UNDER95' => [
+					'ID' => 17,
+					'DISPLAY' => 'Under 95000',
+					'LOWERBOUND' => 90000
+				],
+				'UNDER100' => [
+					'ID' => 18,
+					'DISPLAY' => 'Under 100000',
+					'LOWERBOUND' => 95000
+				],
+				'UNDER105' => [
+					'ID' => 19,
+					'DISPLAY' => 'Under 105000',
+					'LOWERBOUND' => 100000
+				],
+				'UNDER110' => [
+					'ID' => 20,
+					'DISPLAY' => 'Under 110000',
+					'LOWERBOUND' => 105000
+				],
+				'UNDER115' => [
+					'ID' => 21,
+					'DISPLAY' => 'Under 115000',
+					'LOWERBOUND' => 110000
+				],
+				'UNDER120' => [
+					'ID' => 22,
+					'DISPLAY' => 'Under 120000',
+					'LOWERBOUND' => 115000
+				],
+				'UNDER125' => [
+					'ID' => 23,
+					'DISPLAY' => 'Under 125000',
+					'LOWERBOUND' => 120000
+				],
+				'UNDER130' => [
+					'ID' => 24,
+					'DISPLAY' => 'Under 130000',
+					'LOWERBOUND' => 125000
+				],
+				'UNDER135' => [
+					'ID' => 25,
+					'DISPLAY' => 'Under 135000',
+					'LOWERBOUND' => 130000
+				],
+				'UNDER140' => [
+					'ID' => 26,
+					'DISPLAY' => 'Under 140000',
+					'LOWERBOUND' => 135000
+				],
+				'UNDER145' => [
+					'ID' => 27,
+					'DISPLAY' => 'Under 145000',
+					'LOWERBOUND' => 140000
+				],
+				'UNDER150' => [
+					'ID' => 28,
+					'DISPLAY' => 'Under 150000',
+					'LOWERBOUND' => 145000
+				],
+				'UNDER155' => [
+					'ID' => 29,
+					'DISPLAY' => 'Under 155000',
+					'LOWERBOUND' => 150000
+				],
+				'UNDER160' => [
+					'ID' => 30,
+					'DISPLAY' => 'Under 160000',
+					'LOWERBOUND' => 155000
+				],
+				'UNDER165' => [
+					'ID' => 31,
+					'DISPLAY' => 'Under 165000',
+					'LOWERBOUND' => 160000
+				],
+				'UNDER170' => [
+					'ID' => 32,
+					'DISPLAY' => 'Under 170000',
+					'LOWERBOUND' => 165000
+				],
+				'UNDER175' => [
+					'ID' => 33,
+					'DISPLAY' => 'Under 175000',
+					'LOWERBOUND' => 170000
+				],
+				'UNDER180' => [
+					'ID' => 34,
+					'DISPLAY' => 'Under 180000',
+					'LOWERBOUND' => 175000
+				],
+				'UNDER185' => [
+					'ID' => 35,
+					'DISPLAY' => 'Under 185000',
+					'LOWERBOUND' => 180000
+				],
+				'UNDER190' => [
+					'ID' => 36,
+					'DISPLAY' => 'Under 190000',
+					'LOWERBOUND' => 185000
+				],
+				'UNDER195' => [
+					'ID' => 37,
+					'DISPLAY' => 'Under 195000',
+					'LOWERBOUND' => 190000
+				],
+				'UNDER200' => [
+					'ID' => 38,
+					'DISPLAY' => 'Under 200000',
+					'LOWERBOUND' => 195000
+				],
+				'UNDER205' => [
+					'ID' => 39,
+					'DISPLAY' => 'Under 205000',
+					'LOWERBOUND' => 200000
+				],
+				'UNDER210' => [
+					'ID' => 40,
+					'DISPLAY' => 'Under 210000',
+					'LOWERBOUND' => 205000
+				],
+				'UNDER215' => [
+					'ID' => 41,
+					'DISPLAY' => 'Under 215000',
+					'LOWERBOUND' => 210000
+				],
+				'UNDER220' => [
+					'ID' => 42,
+					'DISPLAY' => 'Under 220000',
+					'LOWERBOUND' => 215000
+				],
+				'UNDER225' => [
+					'ID' => 43,
+					'DISPLAY' => 'Under 225000',
+					'LOWERBOUND' => 220000
+				],
+				'UNDER230' => [
+					'ID' => 44,
+					'DISPLAY' => 'Under 230000',
+					'LOWERBOUND' => 225000
+				],
+				'UNDER235' => [
+					'ID' => 45,
+					'DISPLAY' => 'Under 235000',
+					'LOWERBOUND' => 230000
+				],
+				'UNDER240' => [
+					'ID' => 46,
+					'DISPLAY' => 'Under 240000',
+					'LOWERBOUND' => 235000
+				],
+				'UNDER245' => [
+					'ID' => 47,
+					'DISPLAY' => 'Under 245000',
+					'LOWERBOUND' => 240000
+				],
+				'UNDER250' => [
+					'ID' => 48,
+					'DISPLAY' => 'Under 250000',
+					'LOWERBOUND' => 245000
+				],
+				'UNDER255' => [
+					'ID' => 49,
+					'DISPLAY' => 'Under 255000',
+					'LOWERBOUND' => 250000
+				],
+				'UNDER260' => [
+					'ID' => 50,
+					'DISPLAY' => 'Under 260000',
+					'LOWERBOUND' => 255000
+				],
+				'UNDER265' => [
+					'ID' => 51,
+					'DISPLAY' => 'Under 265000',
+					'LOWERBOUND' => 260000
+				],
+				'UNDER270' => [
+					'ID' => 52,
+					'DISPLAY' => 'Under 270000',
+					'LOWERBOUND' => 265000
+				],
+				'UNDER275' => [
+					'ID' => 53,
+					'DISPLAY' => 'Under 275000',
+					'LOWERBOUND' => 270000
+				],
+				'UNDER280' => [
+					'ID' => 54,
+					'DISPLAY' => 'Under 280000',
+					'LOWERBOUND' => 275000
+				],
+				'UNDER285' => [
+					'ID' => 55,
+					'DISPLAY' => 'Under 285000',
+					'LOWERBOUND' => 280000
+				],
+				'UNDER290' => [
+					'ID' => 56,
+					'DISPLAY' => 'Under 290000',
+					'LOWERBOUND' => 285000
+				],
+				'UNDER295' => [
+					'ID' => 57,
+					'DISPLAY' => 'Under 295000',
+					'LOWERBOUND' => 290000
+				],
+				'UNDER300' => [
+					'ID' => 58,
+					'DISPLAY' => 'Under 300000',
+					'LOWERBOUND' => 295000
+				],
+				'UNDER305' => [
+					'ID' => 59,
+					'DISPLAY' => 'Under 305000',
+					'LOWERBOUND' => 300000
+				],
+				'UNDER310' => [
+					'ID' => 60,
+					'DISPLAY' => 'Under 310000',
+					'LOWERBOUND' => 305000
+				],
+				'UNDER315' => [
+					'ID' => 61,
+					'DISPLAY' => 'Under 315000',
+					'LOWERBOUND' => 310000
+				],
+				'UNDER320' => [
+					'ID' => 62,
+					'DISPLAY' => 'Under 320000',
+					'LOWERBOUND' => 315000
+				],
+				'UNDER325' => [
+					'ID' => 63,
+					'DISPLAY' => 'Under 325000',
+					'LOWERBOUND' => 320000
+				],
+				'UNDER330' => [
+					'ID' => 64,
+					'DISPLAY' => 'Under 330000',
+					'LOWERBOUND' => 325000
+				],
+				'UNDER335' => [
+					'ID' => 65,
+					'DISPLAY' => 'Under 335000',
+					'LOWERBOUND' => 330000
+				],
+				'UNDER340' => [
+					'ID' => 66,
+					'DISPLAY' => 'Under 340000',
+					'LOWERBOUND' => 335000
+				],
+				'UNDER345' => [
+					'ID' => 67,
+					'DISPLAY' => 'Under 345000',
+					'LOWERBOUND' => 340000
+				],
+				'UNDER350' => [
+					'ID' => 68,
+					'DISPLAY' => 'Under 350000',
+					'LOWERBOUND' => 345000
+				],
+				'UNDER355' => [
+					'ID' => 69,
+					'DISPLAY' => 'Under 355000',
+					'LOWERBOUND' => 350000
+				],
+				'UNDER360' => [
+					'ID' => 70,
+					'DISPLAY' => 'Under 360000',
+					'LOWERBOUND' => 355000
+				],
+				'UNDER365' => [
+					'ID' => 71,
+					'DISPLAY' => 'Under 365000',
+					'LOWERBOUND' => 360000
+				],
+				'UNDER370' => [
+					'ID' => 72,
+					'DISPLAY' => 'Under 370000',
+					'LOWERBOUND' => 365000
+				],
+				'UNDER375' => [
+					'ID' => 73,
+					'DISPLAY' => 'Under 375000',
+					'LOWERBOUND' => 370000
+				],
+				'UNDER380' => [
+					'ID' => 74,
+					'DISPLAY' => 'Under 380000',
+					'LOWERBOUND' => 375000
+				],
+				'UNDER385' => [
+					'ID' => 75,
+					'DISPLAY' => 'Under 385000',
+					'LOWERBOUND' => 380000
+				],
+				'UNDER390' => [
+					'ID' => 76,
+					'DISPLAY' => 'Under 390000',
+					'LOWERBOUND' => 385000
+				],
+				'UNDER395' => [
+					'ID' => 77,
+					'DISPLAY' => 'Under 395000',
+					'LOWERBOUND' => 390000
+				],
+				'UNDER400' => [
+					'ID' => 78,
+					'DISPLAY' => 'Under 400000',
+					'LOWERBOUND' => 395000
+				],
+				'UNDER405' => [
+					'ID' => 79,
+					'DISPLAY' => 'Under 405000',
+					'LOWERBOUND' => 400000
+				],
+				'UNDER410' => [
+					'ID' => 80,
+					'DISPLAY' => 'Under 410000',
+					'LOWERBOUND' => 405000
+				],
+				'UNDER415' => [
+					'ID' => 81,
+					'DISPLAY' => 'Under 415000',
+					'LOWERBOUND' => 410000
+				],
+				'UNDER420' => [
+					'ID' => 82,
+					'DISPLAY' => 'Under 420000',
+					'LOWERBOUND' => 415000
+				],
+				'UNDER425' => [
+					'ID' => 83,
+					'DISPLAY' => 'Under 425000',
+					'LOWERBOUND' => 420000
+				],
+				'UNDER430' => [
+					'ID' => 84,
+					'DISPLAY' => 'Under 430000',
+					'LOWERBOUND' => 425000
+				],
+				'UNDER435' => [
+					'ID' => 85,
+					'DISPLAY' => 'Under 435000',
+					'LOWERBOUND' => 430000
+				],
+				'UNDER440' => [
+					'ID' => 86,
+					'DISPLAY' => 'Under 440000',
+					'LOWERBOUND' => 435000
+				],
+				'UNDER445' => [
+					'ID' => 87,
+					'DISPLAY' => 'Under 445000',
+					'LOWERBOUND' => 440000
+				],
+				'UNDER450' => [
+					'ID' => 88,
+					'DISPLAY' => 'Under 450000',
+					'LOWERBOUND' => 445000
+				],
+				'UNDER455' => [
+					'ID' => 89,
+					'DISPLAY' => 'Under 455000',
+					'LOWERBOUND' => 450000
+				],
+				'UNDER460' => [
+					'ID' => 90,
+					'DISPLAY' => 'Under 460000',
+					'LOWERBOUND' => 455000
+				],
+				'UNDER465' => [
+					'ID' => 91,
+					'DISPLAY' => 'Under 465000',
+					'LOWERBOUND' => 460000
+				],
+				'UNDER470' => [
+					'ID' => 92,
+					'DISPLAY' => 'Under 470000',
+					'LOWERBOUND' => 465000
+				],
+				'UNDER475' => [
+					'ID' => 93,
+					'DISPLAY' => 'Under 475000',
+					'LOWERBOUND' => 470000
+				],
+				'UNDER480' => [
+					'ID' => 94,
+					'DISPLAY' => 'Under 480000',
+					'LOWERBOUND' => 475000
+				],
+				'UNDER485' => [
+					'ID' => 95,
+					'DISPLAY' => 'Under 485000',
+					'LOWERBOUND' => 480000
+				],
+				'UNDER490' => [
+					'ID' => 96,
+					'DISPLAY' => 'Under 490000',
+					'LOWERBOUND' => 485000
+				],
+				'UNDER495' => [
+					'ID' => 97,
+					'DISPLAY' => 'Under 495000',
+					'LOWERBOUND' => 490000
+				],
+				'UNDER500' => [
+					'ID' => 98,
+					'DISPLAY' => 'Under 500000',
+					'LOWERBOUND' => 495000
+				],
+				'UNDER505' => [
+					'ID' => 99,
+					'DISPLAY' => 'Under 505000',
+					'LOWERBOUND' => 500000
+				],
+				'UNDER510' => [
+					'ID' => 100,
+					'DISPLAY' => 'Under 510000',
+					'LOWERBOUND' => 505000
+				],
+				'UNDER515' => [
+					'ID' => 101,
+					'DISPLAY' => 'Under 515000',
+					'LOWERBOUND' => 510000
+				],
+				'UNDER520' => [
+					'ID' => 102,
+					'DISPLAY' => 'Under 520000',
+					'LOWERBOUND' => 515000
+				],
+				'UNDER525' => [
+					'ID' => 103,
+					'DISPLAY' => 'Under 525000',
+					'LOWERBOUND' => 520000
+				],
+				'UNDER530' => [
+					'ID' => 104,
+					'DISPLAY' => 'Under 530000',
+					'LOWERBOUND' => 525000
+				],
+				'UNDER535' => [
+					'ID' => 105,
+					'DISPLAY' => 'Under 535000',
+					'LOWERBOUND' => 530000
+				],
+				'UNDER540' => [
+					'ID' => 106,
+					'DISPLAY' => 'Under 540000',
+					'LOWERBOUND' => 535000
+				],
+				'UNDER545' => [
+					'ID' => 107,
+					'DISPLAY' => 'Under 545000',
+					'LOWERBOUND' => 540000
+				],
+				'UNDER550' => [
+					'ID' => 108,
+					'DISPLAY' => 'Under 550000',
+					'LOWERBOUND' => 545000
+				],
+				'UNDER555' => [
+					'ID' => 109,
+					'DISPLAY' => 'Under 555000',
+					'LOWERBOUND' => 550000
+				],
+				'UNDER560' => [
+					'ID' => 110,
+					'DISPLAY' => 'Under 560000',
+					'LOWERBOUND' => 555000
+				],
+				'UNDER565' => [
+					'ID' => 111,
+					'DISPLAY' => 'Under 565000',
+					'LOWERBOUND' => 560000
+				],
+				'UNDER570' => [
+					'ID' => 112,
+					'DISPLAY' => 'Under 570000',
+					'LOWERBOUND' => 565000
+				],
+				'UNDER575' => [
+					'ID' => 113,
+					'DISPLAY' => 'Under 575000',
+					'LOWERBOUND' => 570000
+				],
+				'UNDER580' => [
+					'ID' => 114,
+					'DISPLAY' => 'Under 580000',
+					'LOWERBOUND' => 575000
+				],
+				'UNDER585' => [
+					'ID' => 115,
+					'DISPLAY' => 'Under 585000',
+					'LOWERBOUND' => 580000
+				],
+				'UNDER590' => [
+					'ID' => 116,
+					'DISPLAY' => 'Under 590000',
+					'LOWERBOUND' => 585000
+				],
+				'UNDER595' => [
+					'ID' => 117,
+					'DISPLAY' => 'Under 595000',
+					'LOWERBOUND' => 590000
+				],
+				'UNDER600' => [
+					'ID' => 118,
+					'DISPLAY' => 'Under 600000',
+					'LOWERBOUND' => 595000
+				],
+				'UNDER605' => [
+					'ID' => 119,
+					'DISPLAY' => 'Under 605000',
+					'LOWERBOUND' => 600000
+				],
+				'UNDER610' => [
+					'ID' => 120,
+					'DISPLAY' => 'Under 610000',
+					'LOWERBOUND' => 605000
+				],
+				'UNDER615' => [
+					'ID' => 121,
+					'DISPLAY' => 'Under 615000',
+					'LOWERBOUND' => 610000
+				],
+				'UNDER620' => [
+					'ID' => 122,
+					'DISPLAY' => 'Under 620000',
+					'LOWERBOUND' => 615000
+				],
+				'UNDER625' => [
+					'ID' => 123,
+					'DISPLAY' => 'Under 625000',
+					'LOWERBOUND' => 620000
+				],
+				'UNDER630' => [
+					'ID' => 124,
+					'DISPLAY' => 'Under 630000',
+					'LOWERBOUND' => 625000
+				],
+				'UNDER635' => [
+					'ID' => 125,
+					'DISPLAY' => 'Under 635000',
+					'LOWERBOUND' => 630000
+				],
+				'UNDER640' => [
+					'ID' => 126,
+					'DISPLAY' => 'Under 640000',
+					'LOWERBOUND' => 635000
+				],
+				'UNDER645' => [
+					'ID' => 127,
+					'DISPLAY' => 'Under 645000',
+					'LOWERBOUND' => 640000
+				],
+				'UNDER650' => [
+					'ID' => 128,
+					'DISPLAY' => 'Under 650000',
+					'LOWERBOUND' => 645000
+				],
+				'UNDER655' => [
+					'ID' => 129,
+					'DISPLAY' => 'Under 655000',
+					'LOWERBOUND' => 650000
+				],
+				'UNDER660' => [
+					'ID' => 130,
+					'DISPLAY' => 'Under 660000',
+					'LOWERBOUND' => 655000
+				],
+				'UNDER665' => [
+					'ID' => 131,
+					'DISPLAY' => 'Under 665000',
+					'LOWERBOUND' => 660000
+				],
+				'UNDER670' => [
+					'ID' => 132,
+					'DISPLAY' => 'Under 670000',
+					'LOWERBOUND' => 665000
+				],
+				'UNDER675' => [
+					'ID' => 133,
+					'DISPLAY' => 'Under 675000',
+					'LOWERBOUND' => 670000
+				],
+				'UNDER680' => [
+					'ID' => 134,
+					'DISPLAY' => 'Under 680000',
+					'LOWERBOUND' => 675000
+				],
+				'UNDER685' => [
+					'ID' => 135,
+					'DISPLAY' => 'Under 685000',
+					'LOWERBOUND' => 680000
+				],
+				'UNDER690' => [
+					'ID' => 136,
+					'DISPLAY' => 'Under 690000',
+					'LOWERBOUND' => 685000
+				],
+				'UNDER695' => [
+					'ID' => 137,
+					'DISPLAY' => 'Under 695000',
+					'LOWERBOUND' => 690000
+				],
+				'UNDER700' => [
+					'ID' => 138,
+					'DISPLAY' => 'Under 700000',
+					'LOWERBOUND' => 695000
+				],
+				'UNDER705' => [
+					'ID' => 139,
+					'DISPLAY' => 'Under 705000',
+					'LOWERBOUND' => 700000
+				],
+				'UNDER710' => [
+					'ID' => 140,
+					'DISPLAY' => 'Under 710000',
+					'LOWERBOUND' => 705000
+				],
+				'UNDER715' => [
+					'ID' => 141,
+					'DISPLAY' => 'Under 715000',
+					'LOWERBOUND' => 710000
+				],
+				'UNDER720' => [
+					'ID' => 142,
+					'DISPLAY' => 'Under 720000',
+					'LOWERBOUND' => 715000
+				],
+				'UNDER725' => [
+					'ID' => 143,
+					'DISPLAY' => 'Under 725000',
+					'LOWERBOUND' => 720000
+				],
+				'UNDER730' => [
+					'ID' => 144,
+					'DISPLAY' => 'Under 730000',
+					'LOWERBOUND' => 725000
+				],
+				'UNDER735' => [
+					'ID' => 145,
+					'DISPLAY' => 'Under 735000',
+					'LOWERBOUND' => 730000
+				],
+				'UNDER740' => [
+					'ID' => 146,
+					'DISPLAY' => 'Under 740000',
+					'LOWERBOUND' => 735000
+				],
+				'UNDER745' => [
+					'ID' => 147,
+					'DISPLAY' => 'Under 745000',
+					'LOWERBOUND' => 740000
+				],
+				'UNDER750' => [
+					'ID' => 148,
+					'DISPLAY' => 'Under 750000',
+					'LOWERBOUND' => 745000
+				],
+				'UNDER755' => [
+					'ID' => 149,
+					'DISPLAY' => 'Under 755000',
+					'LOWERBOUND' => 750000
+				],
+				'UNDER760' => [
+					'ID' => 150,
+					'DISPLAY' => 'Under 760000',
+					'LOWERBOUND' => 755000
+				],
+				'UNDER765' => [
+					'ID' => 151,
+					'DISPLAY' => 'Under 765000',
+					'LOWERBOUND' => 760000
+				],
+				'UNDER770' => [
+					'ID' => 152,
+					'DISPLAY' => 'Under 770000',
+					'LOWERBOUND' => 765000
+				],
+				'UNDER775' => [
+					'ID' => 153,
+					'DISPLAY' => 'Under 775000',
+					'LOWERBOUND' => 770000
+				],
+				'UNDER780' => [
+					'ID' => 154,
+					'DISPLAY' => 'Under 780000',
+					'LOWERBOUND' => 775000
+				],
+				'UNDER785' => [
+					'ID' => 155,
+					'DISPLAY' => 'Under 785000',
+					'LOWERBOUND' => 780000
+				],
+				'UNDER790' => [
+					'ID' => 156,
+					'DISPLAY' => 'Under 790000',
+					'LOWERBOUND' => 785000
+				],
+				'UNDER795' => [
+					'ID' => 157,
+					'DISPLAY' => 'Under 795000',
+					'LOWERBOUND' => 790000
+				],
+				'UNDER800' => [
+					'ID' => 158,
+					'DISPLAY' => 'Under 800000',
+					'LOWERBOUND' => 795000
+				],
+				'UNDER805' => [
+					'ID' => 159,
+					'DISPLAY' => 'Under 805000',
+					'LOWERBOUND' => 800000
+				],
+				'UNDER810' => [
+					'ID' => 160,
+					'DISPLAY' => 'Under 810000',
+					'LOWERBOUND' => 805000
+				],
+				'UNDER815' => [
+					'ID' => 161,
+					'DISPLAY' => 'Under 815000',
+					'LOWERBOUND' => 810000
+				],
+				'UNDER820' => [
+					'ID' => 162,
+					'DISPLAY' => 'Under 820000',
+					'LOWERBOUND' => 815000
+				],
+				'UNDER825' => [
+					'ID' => 163,
+					'DISPLAY' => 'Under 825000',
+					'LOWERBOUND' => 820000
+				],
+				'UNDER830' => [
+					'ID' => 164,
+					'DISPLAY' => 'Under 830000',
+					'LOWERBOUND' => 825000
+				],
+				'UNDER835' => [
+					'ID' => 165,
+					'DISPLAY' => 'Under 835000',
+					'LOWERBOUND' => 830000
+				],
+				'UNDER840' => [
+					'ID' => 166,
+					'DISPLAY' => 'Under 840000',
+					'LOWERBOUND' => 835000
+				],
+				'UNDER845' => [
+					'ID' => 167,
+					'DISPLAY' => 'Under 845000',
+					'LOWERBOUND' => 840000
+				],
+				'UNDER850' => [
+					'ID' => 168,
+					'DISPLAY' => 'Under 850000',
+					'LOWERBOUND' => 845000
+				],
+				'UNDER855' => [
+					'ID' => 169,
+					'DISPLAY' => 'Under 855000',
+					'LOWERBOUND' => 850000
+				],
+				'UNDER860' => [
+					'ID' => 170,
+					'DISPLAY' => 'Under 860000',
+					'LOWERBOUND' => 855000
+				],
+				'UNDER865' => [
+					'ID' => 171,
+					'DISPLAY' => 'Under 865000',
+					'LOWERBOUND' => 860000
+				],
+				'UNDER870' => [
+					'ID' => 172,
+					'DISPLAY' => 'Under 870000',
+					'LOWERBOUND' => 865000
+				],
+				'UNDER875' => [
+					'ID' => 173,
+					'DISPLAY' => 'Under 875000',
+					'LOWERBOUND' => 870000
+				],
+				'UNDER880' => [
+					'ID' => 174,
+					'DISPLAY' => 'Under 880000',
+					'LOWERBOUND' => 875000
+				],
+				'UNDER885' => [
+					'ID' => 175,
+					'DISPLAY' => 'Under 885000',
+					'LOWERBOUND' => 880000
+				],
+				'UNDER890' => [
+					'ID' => 176,
+					'DISPLAY' => 'Under 890000',
+					'LOWERBOUND' => 885000
+				],
+				'UNDER895' => [
+					'ID' => 177,
+					'DISPLAY' => 'Under 895000',
+					'LOWERBOUND' => 890000
+				],
+				'UNDER900' => [
+					'ID' => 178,
+					'DISPLAY' => 'Under 900000',
+					'LOWERBOUND' => 895000
+				],
+				'UNDER905' => [
+					'ID' => 179,
+					'DISPLAY' => 'Under 905000',
+					'LOWERBOUND' => 900000
+				],
+				'UNDER910' => [
+					'ID' => 180,
+					'DISPLAY' => 'Under 910000',
+					'LOWERBOUND' => 905000
+				],
+				'UNDER915' => [
+					'ID' => 181,
+					'DISPLAY' => 'Under 915000',
+					'LOWERBOUND' => 910000
+				],
+				'UNDER920' => [
+					'ID' => 182,
+					'DISPLAY' => 'Under 920000',
+					'LOWERBOUND' => 915000
+				],
+				'UNDER925' => [
+					'ID' => 183,
+					'DISPLAY' => 'Under 925000',
+					'LOWERBOUND' => 920000
+				],
+				'UNDER930' => [
+					'ID' => 184,
+					'DISPLAY' => 'Under 930000',
+					'LOWERBOUND' => 925000
+				],
+				'UNDER935' => [
+					'ID' => 185,
+					'DISPLAY' => 'Under 935000',
+					'LOWERBOUND' => 930000
+				],
+				'UNDER940' => [
+					'ID' => 186,
+					'DISPLAY' => 'Under 940000',
+					'LOWERBOUND' => 935000
+				],
+				'UNDER945' => [
+					'ID' => 187,
+					'DISPLAY' => 'Under 945000',
+					'LOWERBOUND' => 940000
+				],
+				'UNDER950' => [
+					'ID' => 188,
+					'DISPLAY' => 'Under 950000',
+					'LOWERBOUND' => 945000
+				],
+				'UNDER955' => [
+					'ID' => 189,
+					'DISPLAY' => 'Under 955000',
+					'LOWERBOUND' => 950000
+				],
+				'UNDER960' => [
+					'ID' => 190,
+					'DISPLAY' => 'Under 960000',
+					'LOWERBOUND' => 955000
+				],
+				'UNDER965' => [
+					'ID' => 191,
+					'DISPLAY' => 'Under 965000',
+					'LOWERBOUND' => 960000
+				],
+				'UNDER970' => [
+					'ID' => 192,
+					'DISPLAY' => 'Under 970000',
+					'LOWERBOUND' => 965000
+				],
+				'UNDER975' => [
+					'ID' => 193,
+					'DISPLAY' => 'Under 975000',
+					'LOWERBOUND' => 970000
+				],
+				'UNDER980' => [
+					'ID' => 194,
+					'DISPLAY' => 'Under 980000',
+					'LOWERBOUND' => 975000
+				],
+				'UNDER985' => [
+					'ID' => 195,
+					'DISPLAY' => 'Under 985000',
+					'LOWERBOUND' => 980000
+				],
+				'UNDER990' => [
+					'ID' => 196,
+					'DISPLAY' => 'Under 990000',
+					'LOWERBOUND' => 985000
+				],
+				'MAX' => [
+					'ID' => 197,
+					'DISPLAY' => '990000 or more',
+					'LOWERBOUND' => 990000
+				]
+			]
+		],
+		'DCA' => [
+			'Bracket' => [
+				'UNDER200K' => [
+					'ID' => 1,
+					'DISPLAY' => 'Under 200,000',
+					'LOWERBOUND' => 0
+				],
+				'UNDER250K' => [
+					'ID' => 2,
+					'DISPLAY' => 'Under 250,000',
+					'LOWERBOUND' => 200000
+				],
+				'UNDER300K' => [
+					'ID' => 3,
+					'DISPLAY' => 'Under 300,000',
+					'LOWERBOUND' => 250000
+				],
+				'UNDER350K' => [
+					'ID' => 4,
+					'DISPLAY' => 'Under 350,000',
+					'LOWERBOUND' => 300000
+				],
+				'UNDER400K' => [
+					'ID' => 5,
+					'DISPLAY' => 'Under 400,000',
+					'LOWERBOUND' => 350000
+				],
+				'MAX' => [
+					'ID' => 6,
+					'DISPLAY' => '400,000 or more',
+					'LOWERBOUND' => 400000
+				]
+			]
+		],
+		'Version' => [
+			'Status' => [
+				'ACTIVE' => [
+					'ID' => 1,
+					'DISPLAY' => 'Active'
+				],
+				'INACTIVE' => [
+					'ID' => 2,
+					'DISPLAY' => 'Inactive'
+				],
+				'NOT_USED' => [
+					'ID' => 3,
+					'DISPLAY' => 'Not used'
 				]
 			]
 		]
@@ -1454,424 +2572,6 @@ abstract readonly class CONST_MAPPING {
 			'NA' => [
 				'ID' => 0,
 				'DISPLAY' => 'Not Applicable'
-			]
-		]
-	];
-	public const Commission = [
-		'Version' => [
-			'Status' => [
-				'ACTIVE' => [
-					'ID' => 1,
-					'DISPLAY' => 'Active'
-				],
-				'INACTIVE' => [
-					'ID' => 2,
-					'DISPLAY' => 'Inactive'
-				],
-				'NOT_USED' => [
-					'ID' => 3,
-					'DISPLAY' => 'Not used'
-				]
-			]
-		],
-		'Internal' => [
-			'Bucket' => [
-				'AGING30' => [
-					'ID' => 1,
-					'DISPLAY' => 'Aging 30'
-				],
-				'AGING60' => [
-					'ID' => 2,
-					'DISPLAY' => 'Aging 60'
-				]
-			],
-			'Bracket' => [
-				'UNDER130' => [
-					'ID' => 1,
-					'DISPLAY' => 'Up to 130000'
-				],
-				'UNDER140' => [
-					'ID' => 2,
-					'DISPLAY' => 'Up to 140000'
-				],
-				'UNDER150' => [
-					'ID' => 3,
-					'DISPLAY' => 'Up to 150000'
-				],
-				'UNDER160' => [
-					'ID' => 4,
-					'DISPLAY' => 'Up to 160000'
-				],
-				'UNDER170' => [
-					'ID' => 5,
-					'DISPLAY' => 'Up to 170000'
-				],
-				'UNDER180' => [
-					'ID' => 6,
-					'DISPLAY' => 'Up to 180000'
-				],
-				'UNDER190' => [
-					'ID' => 7,
-					'DISPLAY' => 'Up to 190000'
-				],
-				'UNDER200' => [
-					'ID' => 8,
-					'DISPLAY' => 'Up to 200000'
-				],
-				'UNDER210' => [
-					'ID' => 9,
-					'DISPLAY' => 'Up to 210000'
-				],
-				'UNDER220' => [
-					'ID' => 10,
-					'DISPLAY' => 'Up to 220000'
-				],
-				'UNDER230' => [
-					'ID' => 11,
-					'DISPLAY' => 'Up to 230000'
-				],
-				'UNDER240' => [
-					'ID' => 12,
-					'DISPLAY' => 'Up to 240000'
-				],
-				'UNDER250' => [
-					'ID' => 13,
-					'DISPLAY' => 'Up to 250000'
-				],
-				'UNDER260' => [
-					'ID' => 14,
-					'DISPLAY' => 'Up to 260000'
-				],
-				'UNDER270' => [
-					'ID' => 15,
-					'DISPLAY' => 'Up to 270000'
-				],
-				'UNDER280' => [
-					'ID' => 16,
-					'DISPLAY' => 'Up to 280000'
-				],
-				'UNDER290' => [
-					'ID' => 17,
-					'DISPLAY' => 'Up to 290000'
-				],
-				'UNDER300' => [
-					'ID' => 18,
-					'DISPLAY' => 'Up to 300000'
-				],
-				'UNDER310' => [
-					'ID' => 19,
-					'DISPLAY' => 'Up to 310000'
-				],
-				'UNDER320' => [
-					'ID' => 20,
-					'DISPLAY' => 'Up to 320000'
-				],
-				'UNDER330' => [
-					'ID' => 21,
-					'DISPLAY' => 'Up to 330000'
-				],
-				'UNDER340' => [
-					'ID' => 22,
-					'DISPLAY' => 'Up to 340000'
-				],
-				'UNDER350' => [
-					'ID' => 23,
-					'DISPLAY' => 'Up to 350000'
-				],
-				'UNDER360' => [
-					'ID' => 24,
-					'DISPLAY' => 'Up to 360000'
-				],
-				'UNDER370' => [
-					'ID' => 25,
-					'DISPLAY' => 'Up to 370000'
-				],
-				'UNDER380' => [
-					'ID' => 26,
-					'DISPLAY' => 'Up to 380000'
-				],
-				'UNDER390' => [
-					'ID' => 27,
-					'DISPLAY' => 'Up to 390000'
-				],
-				'UNDER400' => [
-					'ID' => 28,
-					'DISPLAY' => 'Up to 400000'
-				],
-				'UNDER410' => [
-					'ID' => 29,
-					'DISPLAY' => 'Up to 410000'
-				],
-				'UNDER420' => [
-					'ID' => 30,
-					'DISPLAY' => 'Up to 420000'
-				],
-				'UNDER430' => [
-					'ID' => 31,
-					'DISPLAY' => 'Up to 430000'
-				],
-				'UNDER440' => [
-					'ID' => 32,
-					'DISPLAY' => 'Up to 440000'
-				],
-				'UNDER450' => [
-					'ID' => 33,
-					'DISPLAY' => 'Up to 450000'
-				],
-				'UNDER460' => [
-					'ID' => 34,
-					'DISPLAY' => 'Up to 460000'
-				],
-				'UNDER470' => [
-					'ID' => 35,
-					'DISPLAY' => 'Up to 470000'
-				],
-				'UNDER480' => [
-					'ID' => 36,
-					'DISPLAY' => 'Up to 480000'
-				],
-				'UNDER490' => [
-					'ID' => 37,
-					'DISPLAY' => 'Up to 490000'
-				],
-				'UNDER500' => [
-					'ID' => 38,
-					'DISPLAY' => 'Up to 500000'
-				],
-				'UNDER510' => [
-					'ID' => 39,
-					'DISPLAY' => 'Up to 510000'
-				],
-				'UNDER520' => [
-					'ID' => 40,
-					'DISPLAY' => 'Up to 520000'
-				],
-				'UNDER530' => [
-					'ID' => 41,
-					'DISPLAY' => 'Up to 530000'
-				],
-				'UNDER540' => [
-					'ID' => 42,
-					'DISPLAY' => 'Up to 540000'
-				],
-				'UNDER550' => [
-					'ID' => 43,
-					'DISPLAY' => 'Up to 550000'
-				],
-				'UNDER560' => [
-					'ID' => 44,
-					'DISPLAY' => 'Up to 560000'
-				],
-				'UNDER570' => [
-					'ID' => 45,
-					'DISPLAY' => 'Up to 570000'
-				],
-				'UNDER580' => [
-					'ID' => 46,
-					'DISPLAY' => 'Up to 580000'
-				],
-				'UNDER590' => [
-					'ID' => 47,
-					'DISPLAY' => 'Up to 590000'
-				],
-				'UNDER600' => [
-					'ID' => 48,
-					'DISPLAY' => 'Up to 600000'
-				],
-				'UNDER610' => [
-					'ID' => 49,
-					'DISPLAY' => 'Up to 610000'
-				],
-				'UNDER620' => [
-					'ID' => 50,
-					'DISPLAY' => 'Up to 620000'
-				],
-				'UNDER630' => [
-					'ID' => 51,
-					'DISPLAY' => 'Up to 630000'
-				],
-				'UNDER640' => [
-					'ID' => 52,
-					'DISPLAY' => 'Up to 640000'
-				],
-				'UNDER650' => [
-					'ID' => 53,
-					'DISPLAY' => 'Up to 650000'
-				],
-				'UNDER660' => [
-					'ID' => 54,
-					'DISPLAY' => 'Up to 660000'
-				],
-				'UNDER670' => [
-					'ID' => 55,
-					'DISPLAY' => 'Up to 670000'
-				],
-				'UNDER680' => [
-					'ID' => 56,
-					'DISPLAY' => 'Up to 680000'
-				],
-				'UNDER690' => [
-					'ID' => 57,
-					'DISPLAY' => 'Up to 690000'
-				],
-				'UNDER700' => [
-					'ID' => 58,
-					'DISPLAY' => 'Up to 700000'
-				],
-				'UNDER710' => [
-					'ID' => 59,
-					'DISPLAY' => 'Up to 710000'
-				],
-				'UNDER720' => [
-					'ID' => 60,
-					'DISPLAY' => 'Up to 720000'
-				],
-				'UNDER730' => [
-					'ID' => 61,
-					'DISPLAY' => 'Up to 730000'
-				],
-				'UNDER740' => [
-					'ID' => 62,
-					'DISPLAY' => 'Up to 740000'
-				],
-				'UNDER750' => [
-					'ID' => 63,
-					'DISPLAY' => 'Up to 750000'
-				],
-				'UNDER760' => [
-					'ID' => 64,
-					'DISPLAY' => 'Up to 760000'
-				],
-				'UNDER770' => [
-					'ID' => 65,
-					'DISPLAY' => 'Up to 770000'
-				],
-				'UNDER780' => [
-					'ID' => 66,
-					'DISPLAY' => 'Up to 780000'
-				],
-				'UNDER790' => [
-					'ID' => 67,
-					'DISPLAY' => 'Up to 790000'
-				],
-				'UNDER800' => [
-					'ID' => 68,
-					'DISPLAY' => 'Up to 800000'
-				],
-				'UNDER810' => [
-					'ID' => 69,
-					'DISPLAY' => 'Up to 810000'
-				],
-				'UNDER820' => [
-					'ID' => 70,
-					'DISPLAY' => 'Up to 820000'
-				],
-				'UNDER830' => [
-					'ID' => 71,
-					'DISPLAY' => 'Up to 830000'
-				],
-				'UNDER840' => [
-					'ID' => 72,
-					'DISPLAY' => 'Up to 840000'
-				],
-				'UNDER850' => [
-					'ID' => 73,
-					'DISPLAY' => 'Up to 850000'
-				],
-				'UNDER860' => [
-					'ID' => 74,
-					'DISPLAY' => 'Up to 860000'
-				],
-				'UNDER870' => [
-					'ID' => 75,
-					'DISPLAY' => 'Up to 870000'
-				],
-				'UNDER880' => [
-					'ID' => 76,
-					'DISPLAY' => 'Up to 880000'
-				],
-				'UNDER890' => [
-					'ID' => 77,
-					'DISPLAY' => 'Up to 890000'
-				],
-				'UNDER900' => [
-					'ID' => 78,
-					'DISPLAY' => 'Up to 900000'
-				],
-				'UNDER910' => [
-					'ID' => 79,
-					'DISPLAY' => 'Up to 910000'
-				],
-				'UNDER920' => [
-					'ID' => 80,
-					'DISPLAY' => 'Up to 920000'
-				],
-				'UNDER930' => [
-					'ID' => 81,
-					'DISPLAY' => 'Up to 930000'
-				],
-				'UNDER940' => [
-					'ID' => 82,
-					'DISPLAY' => 'Up to 940000'
-				],
-				'UNDER950' => [
-					'ID' => 83,
-					'DISPLAY' => 'Up to 950000'
-				],
-				'UNDER960' => [
-					'ID' => 84,
-					'DISPLAY' => 'Up to 960000'
-				],
-				'MAX' => [
-					'ID' => 85,
-					'DISPLAY' => 'Over 960000'
-				]
-			]
-		],
-		'DCA' => [
-			'Bucket' => [
-				'AGING60' => [
-					'ID' => 1,
-					'DISPLAY' => 'Aging 61 - 120'
-				],
-				'AGING120' => [
-					'ID' => 2,
-					'DISPLAY' => 'Aging 121 - 180'
-				],
-				'AGING180' => [
-					'ID' => 3,
-					'DISPLAY' => 'Aging > 180'
-				],
-				'WRITEOFF' => [
-					'ID' => 4,
-					'DISPLAY' => 'Write-off'
-				]
-			],
-			'Bracket' => [
-				'UNDER200K' => [
-					'ID' => 1,
-					'DISPLAY' => 'Under 200,000'
-				],
-				'UNDER250K' => [
-					'ID' => 2,
-					'DISPLAY' => 'Under 250,000'
-				],
-				'UNDER300K' => [
-					'ID' => 3,
-					'DISPLAY' => 'Under 300,000'
-				],
-				'UNDER350K' => [
-					'ID' => 4,
-					'DISPLAY' => 'Under 350,000'
-				],
-				'UNDER400K' => [
-					'ID' => 5,
-					'DISPLAY' => 'Under 400,000'
-				],
-				'OVER400K' => [
-					'ID' => 6,
-					'DISPLAY' => '400,000 or more'
-				]
 			]
 		]
 	];

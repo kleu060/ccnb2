@@ -2,7 +2,8 @@
 import * as bootstrap from 'bootstrap'; // Add this at the top
 
 import { renderCampaignSetupTable } from "./components/functions.js";
-import { renderCampaignSetupModal }  from '../dunningGroupTabs/components/editCampaignSetupModal.js';
+import { renderCampaignSetupModal }  from './components/editCampaignSetupModal.js';
+
 
 import { API_BASE } from '../../config.js';
 import { fetchAPI } from '../../api/fetch-api.js';
@@ -67,12 +68,14 @@ export async function renderCampaignSetupTab(activeTab) {
                 document.getElementById('campaign_setup_campaign_id').innerHTML = campaignId;
                 document.getElementById('campaign_setup_campaign_name').innerHTML = responseJson.campaign_name;
                 document.getElementById('campaign_setup_type').innerHTML = typeDisplay;
-                document.getElementById('campaign_setup_dunning_group').value = responseJson.dunning_id;
+
+                document.getElementById('campaign_setup_dunning_group').innerHTML = responseJson.dunning_group_name;
+
                 document.getElementById('campaign_setup_overdue_days').value = responseJson.overdue_days;
                 document.getElementById('campaign_setup_status').value = responseJson.status;
                 document.getElementById('campaign_setup_validity').value = responseJson.validity;
-                document.getElementById('campaign_setup_callgroup').value = responseJson.callgroup;
                 document.getElementById('campaign_setup_remark').value = responseJson.remark;
+                document.getElementById('campaign_dca_group_type').value = responseJson.dca_group_type;
 
                 editCampaignSettingModal.show();
             }

@@ -314,7 +314,7 @@ switch ($endpoint) {
                     // $_SESSION["latest_id_blacklist_file_".$requester] = $filename;
                     $responseArray = json_decode($response["response"], true);
 
-                    $response["response"]["filename"] = $filename;
+                    // $response["response"]["filename"] = $filename;
                     return $response;
                     
                 }
@@ -348,12 +348,6 @@ switch ($endpoint) {
 
         $base64 = base64_encode($binary);
 
-        // $data = [
-        //     'filename' => $originalName,
-        //     'mime' => $mime,
-        //     'size' => $size,
-        //     'content_base64' => $base64
-        // ];
         
         $data = [
             "filecontent" => $base64,
